@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ROAMR</title><meta name="theme-color" content="#16181B">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#16181B;--card:#212428;--acc:#FFB020;--green:#27AE60;--yellow:#F2C94C;--red:#EB5757;--tx:#F4F4F2;--tx2:#A0A6AD;--line:#343a41;color-scheme:dark;box-sizing:border-box}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0c0d0f;font-family:Inter,system-ui,sans-serif;color:var(--tx)}
+#app{max-width:430px;height:100%;margin:auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+main{flex:1;overflow-y:auto;padding:16px 16px 24px}
+h1{font-size:22px;font-weight:700;letter-spacing:-.02em}h2{font-size:15px;font-weight:600;margin:20px 0 10px}
+.sub{color:var(--tx2);font-size:13px;line-height:1.45}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+button,select,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;min-height:44px}
+.btn{background:var(--acc);color:#1a1100;font-weight:600;border-radius:12px;padding:0 16px}
+.btn.alt{background:#343a41;color:var(--tx)}
+.chip{background:#2b2f35;border-radius:20px;padding:0 14px;font-size:13px;min-height:38px;color:var(--tx2)}
+.chip[aria-pressed=true]{background:rgba(255,176,32,.16);color:var(--acc);outline:1px solid var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+input,select{background:#2b2f35;border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:44px;width:100%}
+label{font-size:12px;color:var(--tx2);display:block;margin:10px 0 4px}
+.tag{font-size:11px;border-radius:6px;padding:2px 7px;background:rgba(242,201,76,.15);color:var(--yellow)}
+.tag.g{background:rgba(39,174,96,.15);color:var(--green)}.tag.r{background:rgba(235,87,87,.15);color:var(--red)}
+.big{font-size:30px;font-weight:700;letter-spacing:-.02em}
+nav{display:flex;background:#111315;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--tx2);font-size:11px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button[aria-selected=true]{color:var(--acc)}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.screen{display:none}.screen.on{display:block}
+.map{background:#0c1futf;background:#0b1117;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.map svg{display:block;width:100%;height:auto}
+.bar{height:8px;border-radius:4px;background:#343a41;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.sos{background:var(--red);color:#fff;font-weight:700;border-radius:50%;width:56px;height:56px;min-height:0}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:5}.sheet.on{display:flex}
+.sheet>div{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.empty{text-align:center;padding:22px 10px}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+html[data-theme=light]{--bg:#f4f6f8;--card:#fff;--tx:#16181B;--tx2:#586573;--line:#dde3e8;color-scheme:light}
+html[data-theme=light] .chip,html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] .btn.alt{background:#e9eef2}
+html[data-theme=light] nav{background:#fff}
+#map{height:50vh;min-height:300px;border-radius:16px;border:1px solid var(--line);position:relative;z-index:0;margin-bottom:10px}
+#map.fs{position:fixed;inset:0;height:100%;z-index:50;border-radius:0;margin:0}
+.mc{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mc button{width:44px;height:44px;border-radius:12px;background:var(--card);color:var(--tx);box-shadow:0 2px 8px rgba(0,0,0,.4);font-size:18px}
+.spd{position:absolute;left:10px;bottom:28px;z-index:500;background:var(--card);border-radius:14px;padding:8px 14px}
+.res{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rt{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--tx);text-align:left;width:100%;display:block}
+.rt[aria-pressed=true]{border-color:var(--acc);background:rgba(255,176,32,.12)}
+.sheet>div{transform:translateY(30px);transition:transform .25s}.sheet.on>div{transform:none}
+.screen.on{animation:fi .25s}@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+.btn:active,.chip:active{transform:scale(.96)}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#343a41;color:#fff;border-radius:12px;padding:12px;z-index:60;display:none;font-size:13px}
+
+.me{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.me i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:18px solid #FFB020;filter:drop-shadow(0 0 2px #000)}
+.me i.dot{border:2px solid #fff;width:16px;height:16px;border-radius:50%;background:#FFB020}
+.nb{position:absolute;left:10px;right:66px;top:10px;z-index:500;background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#chatFab{position:absolute;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:40;width:58px;height:58px;min-height:0;border-radius:50%;background:var(--acc);color:#1a1100;font-weight:700;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.m{padding:8px 12px;border-radius:14px;max-width:86%;font-size:14px;line-height:1.4}
+.m.u{align-self:flex-end;background:var(--acc);color:#1a1100}.m.a{align-self:flex-start;background:#2f343a;color:#F4F4F2}
+.orb{height:84px;display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 4px}
+.orb i{width:8px;height:14px;border-radius:4px;background:#4a5058;transition:background .2s}
+.orb.listen i{background:var(--acc);animation:eq 1.6s ease-in-out infinite}.orb.speak i{background:#27AE60;animation:eq .7s ease-in-out infinite}.orb.muted i{background:#EB5757}
+.orb i:nth-child(2){animation-delay:.12s}.orb i:nth-child(3){animation-delay:.24s}.orb i:nth-child(4){animation-delay:.36s}.orb i:nth-child(5){animation-delay:.48s}
+@keyframes eq{0%,100%{height:14px}50%{height:54px}}
+@media (prefers-reduced-motion:reduce){.orb i{animation:none!important}}
+</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></head><body>
+<div id="app">
+<main>
+<section class="screen on" id="home">
+ <div class="row sp"><div><h1>ROAMR</h1><p class="sub">Every Road. Every Ride. One India.</p></div><button class="sos" id="sosBtn" aria-label="Emergency SOS">SOS</button></div>
+ <div class="card" style="margin-top:16px"><div class="row sp"><b id="hi">Ready to ride?</b><span class="tag" id="gpsT2">GPS off</span></div>
+  <p class="sub" style="margin:6px 0 12px"><span id="loc">Location is off until you allow it.</span> Weather and traffic are not connected.</p>
+  <div class="row"><button class="btn" data-go="explore" style="flex:1">Plan a trip</button><button class="btn alt" data-go="rides" style="flex:1">Start ride</button></div><button class="btn alt" id="liveB" style="width:100%;margin-top:8px">Turn on live location</button><div class="chips" id="qn" style="margin-top:10px"></div></div>
+ <h2>Rider wellness</h2>
+ <div class="card"><div class="row sp"><span class="sub">Water today</span><span class="big" id="ml">0</span></div>
+  <div class="bar"><i id="mlBar" style="width:0"></i></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="add250">+250 ml</button><button class="btn alt" id="add500">+500 ml</button><button class="btn alt" id="resetW">Reset</button></div>
+  <label for="goal">Your daily goal (ml). You choose it; ROAMR gives no medical advice.</label><input id="goal" type="number" min="500" step="250" value="3000">
+  <label for="rem">Remind me every</label>
+  <select id="rem"><option value="0">Off</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">60 minutes</option></select>
+  <p class="sub" id="remNote" style="margin-top:8px">Reminders run only while this page is open.</p></div>
+ <div id="ciB"></div><h2>Your riding</h2><div class="card" id="stats"></div><div class="res" id="recent"></div><h2>Popular destinations</h2><div class="chips" id="pop"></div><p class="sub" style="margin-top:8px">Suggestions, not live data. Tap one to set it as your destination.</p><h2>Live alerts</h2>
+ <div class="card empty"><b>No live alerts</b><p class="sub" style="margin-top:4px">Road reports appear here once the backend is connected. Nothing is shown unless it is real.</p></div>
+</section>
+
+<section class="screen" id="explore">
+<div class="row sp"><h1>Explore</h1><span><span class="tag" id="gpsT">GPS off</span> <span class="tag g" id="net">OpenStreetMap</span></span></div>
+<div class="row" style="margin:12px 0"><input id="q" placeholder="Search a city, town or place in India" aria-label="Search places"><button class="btn" id="qb">Search</button></div>
+<div class="res" id="qr"></div>
+<div id="map"><div class="mc"><button id="bLoc" aria-label="My location">&#9678;</button><button id="bRec" aria-label="Recenter">&#10530;</button><button id="bFs" aria-label="Fullscreen">&#9974;</button></div><div class="nb" id="nb" hidden></div><div class="spd" id="spd" hidden><b class="big" id="spdV">&ndash;</b> <span class="sub">km/h</span> <span class="sub" id="hdg"></span></div></div>
+<div class="card"><div id="stops"></div>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="useLoc">My location as start</button><button class="btn alt" id="clr">Clear</button></div>
+<h2 style="margin:14px 0 8px">Route preferences</h2><div class="chips" id="prefs"></div>
+<p class="sub" style="margin-top:8px">Public OSRM returns ordinary car-profile routes, not motorcycle-specific ones. Preferences are saved with the trip but do not change the route yet.</p>
+<button class="btn" id="go" style="width:100%;margin-top:12px">Calculate route</button></div>
+<div id="routes"></div>
+<div class="row" id="rAct" hidden style="margin-bottom:10px"><button class="btn" id="startNav">Start navigation</button><button class="btn alt" id="saveR">Save</button><button class="btn alt" id="shareR">Share</button></div>
+<label class="row" style="margin:0 0 10px;color:var(--tx2);font-size:13px"><input type="checkbox" id="vc" checked style="width:auto;min-height:0">Voice guidance</label><button class="btn alt" id="hzB" style="width:100%">Report a road hazard</button>
+<h2>Nearby services</h2><div class="chips" id="svc"></div><div class="res" id="svcR"></div>
+<h2>Saved places</h2><div class="res" id="saved"></div>
+<h2>Route history</h2><div class="res" id="hist2"></div>
+</section>
+
+<section class="screen" id="rides">
+ <h1>Rides</h1>
+ <div class="chips" style="margin:12px 0" id="rtabs"><button class="chip" aria-pressed="true" data-r="hist">History</button><button class="chip" aria-pressed="false" data-r="grp">Group rides</button><button class="chip" aria-pressed="false" data-r="gar">Garage</button></div>
+ <div id="r-hist"><div class="card"><div class="row sp"><div><div class="sub" id="recS">Not recording</div><div class="big" id="recD">0.0 km</div></div><button class="btn" id="recB">Start ride</button></div><p class="sub" style="margin-top:8px">GPS is used only while recording. Keep this page open; browsers pause GPS in the background.</p></div><div class="res" id="rideL"></div></div>
+ <div id="r-grp" hidden><div class="card"><label for="gn" style="margin-top:0">Create a group ride</label><div class="row"><input id="gn" placeholder="Ride name" maxlength="40"><button class="btn" id="gc">Create</button></div><label for="code">Join with invitation code</label><div class="row"><input id="code" placeholder="RMR-XXXX" maxlength="12"><button class="btn" id="join">Join</button></div><p class="sub" id="joinMsg" style="margin-top:8px"></p></div><div class="res" id="gl"></div></div>
+ <div id="r-gar" hidden><div class="card">
+  <label for="mk" style="margin-top:0">Motorcycle (make and model)</label><input id="mk" placeholder="Your bike">
+  <div class="row"><div style="flex:1"><label for="tank">Tank (litres)</label><input id="tank" type="number" min="1" step="0.5"></div><div style="flex:1"><label for="mil">Mileage (km/l)</label><input id="mil" type="number" min="1" step="0.5"></div></div>
+  <label for="ppl">Fuel price (&#8377;/litre)</label><input id="ppl" type="number" min="1" step="0.1"><div class="row sp" style="margin-top:14px"><span class="sub">Estimated full-tank range</span><b class="big" id="range" style="font-size:24px">–</b></div>
+  <p class="sub" style="margin-top:6px">Based on your own numbers. Real range varies with load and terrain.</p></div></div>
+</section>
+
+<section class="screen" id="community"><h1>Community</h1><p class="sub">Posts from ROAMR riders. Posts reported by several riders are hidden pending review.</p><div class="card" style="margin-top:12px"><label for="pt" style="margin-top:0">Share a trip story</label><input id="pt" maxlength="500" placeholder="Where did you ride?"><button class="btn" id="pp" style="width:100%;margin-top:10px">Post</button></div><div id="posts" class="res"></div></section>
+
+<section class="screen" id="profile">
+ <h1>Profile</h1>
+ <div class="card" id="acct"></div>
+ <h2>Settings</h2><div class="card"><label for="nm" style="margin-top:0">Display name</label><input id="nm" maxlength="30"><label for="city">Home city</label><input id="city" maxlength="40"><button class="btn alt" id="th" style="width:100%;margin-top:14px"></button><button class="btn alt" id="del" style="width:100%;margin-top:8px;color:var(--red)">Delete my account and data</button></div><h2>Emergency contacts</h2>
+ <div class="card"><label style="margin-top:0" for="ec">Trusted contact phone</label><div class="row"><input id="ec" type="tel" placeholder="+91"><button class="btn" id="saveEc">Save</button></div><p class="sub" id="ecMsg" style="margin-top:8px"></p></div>
+ <h2>Safe arrival check-in</h2><div class="card"><label for="cim" style="margin-top:0">I will arrive within</label><select id="cim"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select><p class="sub" id="ciS" style="margin-top:8px"></p><button class="btn" id="ciGo" style="width:100%;margin-top:8px">Start check-in</button></div><h2>Plans</h2>
+ <div class="card"><b>Free</b> <span class="tag g">Always includes SOS and safety</span><p class="sub" style="margin-top:4px">Navigation, hydration, alerts, community.</p></div>
+ <div class="card"><b>Plus</b> <span class="sub">₹99–149/mo (proposed)</span><p class="sub" style="margin-top:4px">Offline maps, advanced routes, weather, analytics.</p></div>
+ <div class="card"><b>Pro</b> <span class="sub">₹199–299/mo (proposed)</span><p class="sub" style="margin-top:4px">Touring, group management.</p></div>
+</section>
+</main>
+
+<nav role="tablist" id="tabs"></nav>
+
+<div class="sheet" id="crSheet"><div style="display:flex;flex-direction:column;max-height:94%">
+<div class="row sp"><h1>AI Co-Rider</h1><span class="tag" id="crTag">Not connected</span></div>
+<div class="orb" id="crOrb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<p class="sub" id="crMsg" role="status" style="text-align:center;margin:6px 0 10px"></p>
+<div class="row"><button class="btn" id="crGo" style="flex:2">Start conversation</button><button class="btn alt" id="crMute" style="flex:1" disabled>Mute</button></div>
+<div style="overflow-y:auto;margin-top:8px;flex:1;min-height:80px">
+<h2>Try saying</h2><p class="sub">&ldquo;Tell me something interesting about Darjeeling&rdquo; &middot; &ldquo;How much distance is left?&rdquo; &middot; &ldquo;Find a petrol pump&rdquo; &middot; &ldquo;Quiz me&rdquo; &middot; &ldquo;Switch to Hindi&rdquo; &middot; &ldquo;Quiet for 10 minutes&rdquo; &middot; &ldquo;End conversation&rdquo;</p>
+<h2>Preferences</h2><div id="crPrefs"></div>
+<h2>This ride&rsquo;s conversation</h2><div id="crHist" style="display:flex;flex-direction:column;gap:6px"></div>
+<p class="sub" style="margin-top:12px">Voice goes to OpenAI while a conversation is live. Use a helmet headset, keep your eyes on the road and never touch the phone while riding. Spoken navigation always takes priority over the Co-Rider.</p></div>
+<div class="row" style="margin-top:8px"><button class="btn alt" id="crText" style="flex:1">Text companion</button><button class="btn alt" id="crClose" style="flex:1">Close</button></div>
+</div></div>
+<button id="chatFab" aria-label="Open AI Co-Rider">Co-Rider</button>
+<div class="sheet" id="chatSheet"><div style="display:flex;flex-direction:column;max-height:88%">
+<div class="row sp"><h1>Ride companion</h1><span class="tag" id="chSrc">Offline</span></div>
+<p class="sub" style="margin:4px 0 8px">Made for solo rides: use a helmet headset and your voice. Do not type while riding.</p>
+<div id="chMsgs" style="flex:1;overflow-y:auto;min-height:110px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+<div class="row"><input id="chIn" placeholder="Ask or say anything" maxlength="300" aria-label="Message"><button class="btn" id="chSend">Send</button></div>
+<div class="row" style="margin-top:8px"><button class="btn alt" id="mic" style="flex:1">Talk</button><button class="btn alt" id="chX" style="flex:1">Close</button></div>
+<div class="row sp" style="margin-top:10px"><label class="row" style="margin:0;gap:6px"><input type="checkbox" id="vr" checked style="width:auto;min-height:0">Speak replies</label><select id="cmp" style="width:auto" aria-label="Ride check-ins"><option value="0">Check-ins off</option><option value="20">Every 20 min</option><option value="30">Every 30 min</option><option value="45">Every 45 min</option><option value="60">Every 60 min</option></select></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="sheet" id="hzSheet"><div><h1>Report a hazard</h1><label for="hzT">Type</label><select id="hzT"></select><label for="hzS">Severity</label><select id="hzS"><option>Low</option><option>Medium</option><option>High</option></select><label for="hzN">Note (optional)</label><input id="hzN" maxlength="120"><p class="sub" style="margin:8px 0">Saved on this device at your GPS position, or the map centre if GPS is off. It is unverified and not shared.</p><div class="row"><button class="btn" id="hzOk" style="flex:1">Save report</button><button class="btn alt" id="hzX">Cancel</button></div></div></div>
+<div class="sheet" id="sosSheet"><div>
+ <h1 style="color:var(--red)">Emergency</h1>
+ <p class="sub" style="margin:8px 0 14px">ROAMR is not connected to emergency services yet and cannot send help. Call India's national emergency number directly.</p>
+ <a class="btn" style="background:var(--red);color:#fff;margin-bottom:8px" href="tel:112">Call 112</a><button class="btn alt" id="sosShare" style="width:100%;margin-bottom:8px">Text my location to my trusted contact</button><p class="sub" style="margin-bottom:12px">This opens your messaging app. You still press send.</p>
+ <button class="btn alt" id="closeSos" style="width:100%">Close</button></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ic={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',explore:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',rides:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M9 9H7"/>',community:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 .5 3 2.5 3 6"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const names=['home','explore','rides','community','profile'];
+$('#tabs').innerHTML=names.map(n=>`<button role="tab" data-t="${n}" aria-selected="${n=='home'}"><svg viewBox="0 0 24 24">${ic[n]}</svg>${n[0].toUpperCase()+n.slice(1)}</button>`).join('');
+function go(n){$$('.screen').forEach(s=>s.classList.toggle('on',s.id==n));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==n));$('main').scrollTop=0;if(n=='explore')setTimeout(()=>map.invalidateSize(),60);if(n=='community')drawP()}
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+// storage (guarded)
+var tok='',pt={},SYNC=['saved','hist','rides','ppl','mil','tank','mk','goal','ml','name','city','ec','th','ci','cr'];const st={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}push(k,v)}};
+// hydration
+let ml=+st.get('ml',0);const goal=$('#goal');goal.value=st.get('goal',3000);
+function drawW(){$('#ml').textContent=ml+' ml';$('#mlBar').style.width=Math.min(100,ml/(+goal.value||1)*100)+'%'}
+function addW(n){ml+=n;st.set('ml',ml);drawW()}
+$('#add250').onclick=()=>addW(250);$('#add500').onclick=()=>addW(500);$('#resetW').onclick=()=>{ml=0;st.set('ml',0);drawW()};
+goal.onchange=()=>{st.set('goal',goal.value);drawW()};
+let timer;$('#rem').onchange=e=>{clearInterval(timer);const m=+e.target.value;$('#remNote').textContent=m?`Reminding every ${m} min while this page is open.`:'Reminders run only while this page is open.';
+ if(m)timer=setInterval(()=>{$('#remNote').textContent='Time for some water. Pull over somewhere safe before you drink.'},m*60000)};
+drawW();
+$('#sosBtn').onclick=()=>{$('#sosSheet').classList.add('on');if(typeof crPause=='function')crPause(12e4)};$('#closeSos').onclick=()=>$('#sosSheet').classList.remove('on');
+// rides tabs
+$$('#rtabs .chip').forEach(b=>b.onclick=()=>{$$('#rtabs .chip').forEach(x=>x.setAttribute('aria-pressed',x==b));['hist','grp','gar'].forEach(k=>$('#r-'+k).hidden=k!=b.dataset.r)});
+// garage
+['mk','tank','mil'].forEach(id=>{$('#'+id).value=st.get(id,'');$('#'+id).oninput=()=>{st.set(id,$('#'+id).value);rg()}});
+function rg(){const t=+$('#tank').value,m=+$('#mil').value;$('#range').textContent=t>0&&m>0?Math.round(t*m)+' km':'–'}rg();
+// contact
+$('#ec').value=st.get('ec','');$('#saveEc').onclick=()=>{const v=$('#ec').value.trim();if(!/^\+?[0-9 ]{10,14}$/.test(v)){$('#ecMsg').textContent='Enter a valid phone number.';return}st.set('ec',v);$('#ecMsg').textContent='Saved on this device. SMS alerts need a backend.'};
+
+// ===== Map provider (swap this object for a production provider later) =====
+const OSM={tiles:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+ search:q=>G('/geo/search?q='+encodeURIComponent(q)),route:p=>G('/geo/route?pts='+p.map(a=>a[0]+','+a[1]).join(';')),near:(k,c)=>G('/geo/nearby?cat='+encodeURIComponent(k)+'&lat='+c[0]+'&lng='+c[1])};
+async function G(p){let r;try{r=await fetch('/api'+p)}catch(e){throw new Error('Cannot reach the ROAMR server. Start it with: node server.js')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Service unavailable');return j}
+const map=L.map('map',{zoomControl:false}).setView([22.5,79],5);L.tileLayer(OSM.tiles,{maxZoom:19,attribution:OSM.attr}).addTo(map);
+L.control.zoom({position:'bottomright'}).addTo(map);$$('.mc,.spd,.nb').forEach(e=>L.DomEvent.disableClickPropagation(e));
+const lyr=L.layerGroup().addTo(map),pl=L.layerGroup().addTo(map),sv=L.layerGroup().addTo(map),hzL=L.layerGroup().addTo(map),sr=L.layerGroup().addTo(map);
+let me=null,cur=null,start=null,dest=null,vias=[],rts=[],sel=0,lastQ=0;
+const J=(k,d)=>{try{return JSON.parse(st.get(k,''))||d}catch(e){return d}},sj=(k,v)=>st.set(k,JSON.stringify(v));
+let saved=J('saved',[]),hist=J('hist',[]),hzs=J('hz',[]),rides=J('rides',[]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),short=n=>n.split(',').slice(0,2).join(','),fm=m=>m>=60?Math.floor(m/60)+' h '+Math.round(m%60)+' min':Math.round(m)+' min';
+const hv=(a,b)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
+// GPS
+const gps={pos:null,acc:null,speed:null,hdg:null,ts:0,state:'off',w:null,on:false,place:''},subs=new Set();
+let follow=false,wl=null,accC=null,lp=null,lpT=0;
+function badge(){const s=gps.state,a=Math.round(gps.acc||0);const [t,c]=s=='live'?(a<=30?['GPS live ±'+a+' m','tag g']:a<=100?['GPS weak ±'+a+' m','tag']:['GPS poor ±'+a+' m','tag r']):s=='searching'?['Finding GPS…','tag']:s=='denied'?['GPS blocked','tag r']:s=='lost'?['GPS signal lost','tag r']:s=='insecure'?['GPS needs HTTPS','tag r']:['GPS off','tag'];
+ ['#gpsT','#gpsT2'].forEach(i=>{const e=$(i);if(e){e.textContent=t;e.className=c}});const b=$('#liveB');if(b)b.textContent=gps.on?'Turn off live location':'Turn on live location'}
+function startGps(){if(gps.w!=null)return;if(!navigator.geolocation||!window.isSecureContext){gps.state=navigator.geolocation?'insecure':'off';badge();toast(navigator.geolocation?'Live GPS needs HTTPS or localhost. See the README.':'This browser has no GPS support');return}
+ gps.state='searching';badge();gps.w=navigator.geolocation.watchPosition(onFix,gerr,{enableHighAccuracy:true,maximumAge:2000,timeout:25000})}
+function stopGps(){if(gps.w!=null){navigator.geolocation.clearWatch(gps.w);gps.w=null}}
+function sub(f){subs.add(f);startGps();return f}
+function unsub(f){subs.delete(f);if(!subs.size&&!gps.on){stopGps();gps.state='off';badge()}}
+function setLive(on){gps.on=on;st.set('live',on?'1':'0');if(on)startGps();else if(!subs.size){stopGps();gps.state='off';badge()}else badge()}
+function gerr(er){if(er.code==1){gps.state='denied';gps.on=false;stopGps();toast('Location permission denied. Allow location for this site in your browser settings.')}else gps.state=cur?'lost':'searching';badge()}
+function place(){if(!cur)return;const t=Date.now();if(lp&&gps.place&&hv(lp,cur)<.3)return;if(t-lpT<30000)return;lpT=t;lp=cur;G('/geo/reverse?lat='+cur[0]+'&lng='+cur[1]).then(j=>{gps.place=j.place;$('#loc').textContent='Near '+j.place+'.'}).catch(()=>{})}
+function onFix(p){const c=p.coords;cur=[c.latitude,c.longitude];gps.pos=cur;gps.last=p;gps.acc=c.accuracy;gps.speed=c.speed;gps.hdg=c.heading;gps.ts=Date.now();gps.state='live';
+ if(!me){me=L.marker(cur,{icon:L.divIcon({className:'',html:'<div class="me"><i id="meA" class="dot"></i></div>',iconSize:[28,28]}),zIndexOffset:1000}).addTo(map);accC=L.circle(cur,{radius:c.accuracy,color:'#FFB020',weight:1,fillOpacity:.1}).addTo(map)}else{me.setLatLng(cur);accC.setLatLng(cur).setRadius(c.accuracy)}
+ const a=$('#meA'),hh=c.heading!=null&&!isNaN(c.heading);if(a){a.className=hh?'':'dot';a.style.transform=hh?'rotate('+c.heading+'deg)':''}
+ if(follow)map.setView(cur,Math.max(map.getZoom(),nav?17:15));
+ $('#spd').hidden=false;$('#spdV').textContent=c.speed==null?'–':Math.round(c.speed*3.6);$('#hdg').textContent=hh?Math.round(c.heading)+'°':'';
+ badge();place();subs.forEach(f=>{try{f(p)}catch(e){console.error(e)}})}
+function getPos(cb,ecb){if(cur&&Date.now()-gps.ts<20000)return cb();if(!navigator.geolocation||!window.isSecureContext){toast(navigator.geolocation?'Live GPS needs HTTPS or localhost. See the README.':'This browser has no GPS support');return ecb&&ecb()}
+ toast('Finding your location…');navigator.geolocation.getCurrentPosition(p=>{onFix(p);cb()},er=>{gerr(er);toast(er.code==1?'Location permission denied. Allow it in browser settings.':'Could not get your location yet.');ecb&&ecb()},{enableHighAccuracy:true,timeout:15000})}
+setInterval(()=>{if(gps.state=='live'&&Date.now()-gps.ts>20000){gps.state='lost';badge()}},5000);
+$('#bLoc').onclick=()=>{if(follow){follow=false;$('#bLoc').style.outline='';return toast('Follow mode off')}setLive(true);getPos(()=>{follow=true;$('#bLoc').style.outline='2px solid var(--acc)';map.flyTo(cur,Math.max(map.getZoom(),15));toast('Following your location')})};
+map.on('dragstart',()=>{follow=false;$('#bLoc').style.outline=''});
+$('#bRec').onclick=()=>{if(rts[sel])map.fitBounds(L.polyline(rts[sel].line).getBounds(),{padding:[30,30]});else if(cur)map.flyTo(cur,14);else map.fitBounds([[8,68],[35,97]])};
+$('#bFs').onclick=()=>{$('#map').classList.toggle('fs');setTimeout(()=>map.invalidateSize(),50)};
+$('#useLoc').onclick=()=>getPos(()=>{start={n:'My location',ll:cur};drawStops()});
+// stops
+function drawPins(){pl.clearLayers();[[start,'#27AE60'],[dest,'#EB5757'],...vias.map(v=>[v,'#F2C94C'])].forEach(([p,c])=>p&&L.circleMarker(p.ll,{radius:9,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(pl).bindPopup(esc(short(p.n))))}
+function drawStops(){const it=[['A',start,'start'],...vias.map((v,i)=>['&bull;',v,'via'+i]),['B',dest,'dest']];$('#stops').innerHTML=it.map(([l,p,k])=>'<div class="row sp" style="margin-bottom:8px"><span><b style="color:var(--acc)">'+l+'</b> '+(p?esc(short(p.n)):'<span class="sub">'+(k=='start'?'Choose a start':k=='dest'?'Choose a destination':'')+'</span>')+'</span>'+(p?'<button class="chip" data-rm="'+k+'" aria-label="Remove">&#10005;</button>':'')+'</div>').join('');drawPins()}
+$('#clr').onclick=()=>{start=dest=null;vias=[];rts=[];lyr.clearLayers();$('#routes').innerHTML='';$('#rAct').hidden=true;drawStops()};
+// results list (search + services)
+const RSs={};
+function renderRes(id,l,empty){RSs[id]=l;$('#'+id).innerHTML=l.length?l.map((r,i)=>'<div class="card" style="margin:0"><div style="font-size:13px">'+esc(short(r.n))+'</div><div class="sub" style="margin:2px 0 8px">'+esc(r.n.split(',').slice(2,5).join(','))+'</div><div class="chips">'+[['start','Start'],['via','Add stop'],['dest','Destination'],['save','Save']].map(x=>'<button class="chip" data-a="'+x[0]+'" data-c="'+id+'" data-i="'+i+'">'+x[1]+'</button>').join('')+'</div></div>').join(''):'<p class="sub">'+empty+'</p>'}
+async function doSearch(){const q=$('#q').value.trim();if(!q)return toast('Type a place to search');if(Date.now()-lastQ<1100)return toast('Please wait a second between searches');lastQ=Date.now();$('#qr').innerHTML='<p class="sub">Searching…</p>';
+ try{const l=await OSM.search(q);renderRes('qr',l,'No places found. Try a different spelling.');if(l[0])map.flyTo(l[0].ll,11)}catch(e){$('#qr').innerHTML='<p class="sub" style="color:var(--yellow)">Search is unavailable. The public Nominatim service may be busy or you may be offline. Try again shortly.</p>'}}
+$('#qb').onclick=doSearch;$('#q').onkeydown=e=>{if(e.key=='Enter')doSearch()};
+function drawSaved(){sv.clearLayers();saved.forEach(p=>L.marker(p.ll).addTo(sv).bindPopup(esc(short(p.n))));$('#saved').innerHTML=saved.length?saved.map((p,i)=>'<div class="card" style="margin:0"><div style="font-size:13px;margin-bottom:8px">'+esc(short(p.n))+'</div><div class="chips">'+[['start','Start'],['dest','Destination'],['del','Remove']].map(x=>'<button class="chip" data-sa="'+x[0]+':'+i+'">'+x[1]+'</button>').join('')+'</div></div>').join(''):'<div class="card empty"><b>No saved places</b><p class="sub">Search for a place and tap Save.</p></div>'}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(b){const r=RSs[b.dataset.c][+b.dataset.i],p={n:r.n,ll:r.ll},a=b.dataset.a;if(a=='start')start=p;else if(a=='dest')dest=p;else if(a=='nav'){dest=p;if(cur)start={n:'My location',ll:cur};drawStops();calc();$('#map').scrollIntoView({behavior:'smooth'});return}else if(a=='via')vias.push(p);else{saved.push(p);sj('saved',saved);drawSaved();return toast('Place saved')}drawStops();toast('Added to your route')}
+ const x=e.target.closest('[data-rm]');if(x){const k=x.dataset.rm;if(k=='start')start=null;else if(k=='dest')dest=null;else vias.splice(+k.slice(3),1);drawStops()}
+ const s2=e.target.closest('[data-sa]');if(s2){const [a,i]=s2.dataset.sa.split(':'),p=saved[+i];if(a=='start')start=p;else if(a=='dest')dest=p;else{saved.splice(+i,1);sj('saved',saved);drawSaved()}drawStops()}
+ const t=e.target.closest('[data-rt]');if(t){sel=+t.dataset.rt;showR()}
+ const h=e.target.closest('[data-hr]');if(h){const q=hist[+h.dataset.hr];start=q.a;dest=q.b;vias=q.v||[];drawStops();calc()}
+ const pp=e.target.closest('[data-pop]');if(pp){const d=POP[+pp.dataset.pop];dest={n:d[0],ll:[d[1],d[2]]};drawStops();go('explore');setTimeout(()=>map.flyTo(dest.ll,8),100)}
+});
+// routing
+async function calc(){if(!start||!dest)return toast('Choose a start and a destination first');
+ $('#routes').innerHTML='<div class="card"><p class="sub">Calculating road route…</p><div class="bar"><i style="width:60%"></i></div></div>';
+ try{rts=await OSM.route([start.ll,...vias.map(v=>v.ll),dest.ll]);sel=0;showR()}catch(e){rts=[];lyr.clearLayers();$('#rAct').hidden=true;$('#routes').innerHTML='<div class="card"><b style="color:var(--yellow)">Routing unavailable</b><p class="sub" style="margin-top:4px">The public OSRM demo server did not return a route. It may be busy, offline, or unable to connect these points. Check your connection and try again.</p></div>'}}
+function showR(){lyr.clearLayers();const mil=+$('#mil').value,ppl=+$('#ppl').value;
+ rts.forEach((r,i)=>{if(i!=sel)L.polyline(r.line,{color:'#A0A6AD',weight:5,opacity:.7}).addTo(lyr).on('click',()=>{sel=i;showR()})});
+ const r=rts[sel];L.polyline(r.line,{color:'#FFB020',weight:6}).addTo(lyr);map.fitBounds(L.polyline(r.line).getBounds(),{padding:[30,30]});
+ $('#routes').innerHTML=rts.map((x,i)=>'<button class="rt" data-rt="'+i+'" aria-pressed="'+(i==sel)+'" style="margin-bottom:8px"><b>'+(i?'Alternative '+i:'Recommended')+'</b><div class="row sp"><span class="big" style="font-size:22px">'+fm(x.min)+'</span><span>'+Math.round(x.km).toLocaleString('en-IN')+' km</span></div><div class="sub">'+(mil>0&&ppl>0?'Fuel about &#8377;'+Math.round(x.km/mil*ppl).toLocaleString('en-IN')+' at your garage mileage &middot; ':'')+'Car-profile estimate</div></button>').join('');$('#rAct').hidden=false}
+$('#go').onclick=calc;
+$('#saveR').onclick=()=>{const r=rts[sel];hist.unshift({a:start,b:dest,v:vias,km:r.km,min:r.min,t:Date.now(),pf:$$('#prefs .chip[aria-pressed=true]').map(x=>x.textContent)});hist=hist.slice(0,10);sj('hist',hist);drawHist();toast('Route saved')};
+$('#shareR').onclick=async()=>{const t='ROAMR route: '+short(start.n)+' to '+short(dest.n),u='https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route='+start.ll.join(',')+'%3B'+dest.ll.join(',');try{if(navigator.share)await navigator.share({title:'ROAMR route',text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);toast('Link copied (start and destination only)')}}catch(e){toast('Sharing was cancelled or is not available')}};
+function drawHist(){$('#hist2').innerHTML=hist.length?hist.map((h,i)=>'<div class="card" style="margin:0"><div style="font-size:13px">'+esc(short(h.a.n))+' &rarr; '+esc(short(h.b.n))+'</div><div class="sub" style="margin:2px 0 8px">'+Math.round(h.km)+' km &middot; '+fm(h.min)+' &middot; '+new Date(h.t).toLocaleDateString('en-IN')+'</div><button class="chip" data-hr="'+i+'">Plan again</button></div>').join(''):'<div class="card empty"><b>No saved routes</b><p class="sub">Calculate a route and tap Save.</p></div>'}
+// navigation: live turn-by-turn from OSRM steps and real GPS
+let nav=null,navSub=null,lastRr=0;
+const DW={left:'turn left','slight left':'bear left','sharp left':'turn sharp left',right:'turn right','slight right':'bear right','sharp right':'turn sharp right',straight:'continue straight',uturn:'make a U-turn'};
+const fmd=m=>m<1000?(Math.round(m/10)*10)+' metres':(m/1000).toFixed(1)+' kilometres',cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+function stepText(x){if(!x)return'';if(x.t=='arrive')return'you have arrived';const nm=x.n?' onto '+x.n:'';if(x.t=='roundabout'||x.t=='rotary')return'at the roundabout take exit '+(x.x||'')+nm;return(DW[x.m]||'continue')+nm}
+function say(t){if(!$('#vc').checked)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';if(typeof crDuck=='function'){crDuck(true);u.onend=u.onerror=()=>{if(Date.now()>=CR.pauseUntil)crDuck(false)}}speechSynthesis.speak(u)}catch(e){}}
+async function lock(on){try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(wl){wl.release();wl=null}}catch(e){}}
+function navStart(){const r=rts[sel];if(!r||!r.steps||!r.steps.length||!dest)return toast('Calculate a route first');
+ setLive(true);nav={r,i:0,said:{},off:0,t0:Date.now(),rem:r.km*1000};follow=true;$('#bLoc').style.outline='2px solid var(--acc)';$('#startNav').textContent='Stop navigation';$('#nb').hidden=false;$('#nb').innerHTML='<b>Waiting for GPS…</b>';lock(true);
+ navSub=sub(navTick);if(gps.last&&Date.now()-gps.ts<15000)navTick(gps.last);if(cur)map.flyTo(cur,17);say('Navigation started. '+Math.round(r.km)+' kilometres, about '+fm(r.min))}
+function navStop(){if(navSub)unsub(navSub);navSub=null;nav=null;$('#nb').hidden=true;$('#startNav').textContent='Start navigation';lock(false)}
+function navTick(p){if(!nav)return;const c=[p.coords.latitude,p.coords.longitude],S=nav.r.steps;let up=S[nav.i+1];
+ while(up&&up.t!='arrive'&&nav.i<S.length-2&&hv(c,up.ll)*1000<30){nav.i++;up=S[nav.i+1]}
+ if(!up||(up.t=='arrive'&&hv(c,up.ll)*1000<40)){say('You have arrived');toast('You have arrived');navStop();return}
+ const d=hv(c,up.ll)*1000,k=nav.i+'';
+ if(d<420&&!nav.said[k+'a']){nav.said[k+'a']=1;if(d>150)say('In '+fmd(d)+', '+stepText(up))}
+ if(d<90&&!nav.said[k+'b']){nav.said[k+'b']=1;say(stepText(up)+' now')}
+ let rem=d;for(let j=nav.i+1;j<S.length;j++)rem+=S[j].d;nav.rem=rem;nav.eta=new Date(Date.now()+nav.r.min*60000*rem/(nav.r.km*1000));
+ let m=1e9;for(const q of nav.r.line){const x=hv(c,q);if(x<m)m=x}m*=1000;
+ if(m>120){if(++nav.off>=3&&Date.now()-lastRr>30000)reroute(c)}else nav.off=0;
+ $('#nb').innerHTML='<div class="row sp"><b style="font-size:17px">'+esc(cap(stepText(up)))+'</b><span class="big" style="font-size:20px">'+(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km')+'</span></div><div class="sub">'+(rem/1000).toFixed(1)+' km left &middot; arrive about '+nav.eta.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+(m>120?' &middot; off route':'')+'</div>'}
+async function reroute(c){lastRr=Date.now();nav.off=0;toast('Off route. Recalculating…');say('Recalculating');
+ try{const r=await OSM.route([c,dest.ll]);rts=r;sel=0;start={n:'My location',ll:c};showR();nav.r=r[0];nav.i=0;nav.said={};map.flyTo(c,17)}catch(e){toast('Could not recalculate. Keep following the road and try again.')}}
+$('#startNav').onclick=()=>nav?navStop():navStart();
+// prefs + services
+['Fastest','Scenic','Adventure','Avoid tolls','Avoid highways','Avoid unpaved','Better surfaces','Fuel and rest stops'].forEach(p=>{const b=document.createElement('button');b.className='chip';b.textContent=p;b.setAttribute('aria-pressed',p=='Fastest');b.onclick=()=>{if(['Fastest','Scenic','Adventure'].includes(p))$$('#prefs .chip').slice(0,3).forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')};$('#prefs').append(b)});
+const SV=['Petrol pumps','EV charging','Mechanics','Tyre shops','Hospitals','Pharmacies','Police','Food','Cafes','Hotels','Homestays','ATMs','Parking','Rest stops'];
+async function loadSvc(k,quiet){$$('#svc .chip').forEach(x=>x.setAttribute('aria-pressed',x.textContent==k));
+ if(!cur)await new Promise(r=>{setLive(true);getPos(r,r)});
+ const c=cur||[map.getCenter().lat,map.getCenter().lng];
+ $('#svcR').innerHTML='<p class="sub">Searching OpenStreetMap near '+(cur?'your GPS position':'the map centre (GPS is not available)')+'…</p>';
+ try{const j=await OSM.near(k,c);sr.clearLayers();j.items.forEach(x=>L.circleMarker(x.ll,{radius:7,color:'#27AE60',fillOpacity:.8}).addTo(sr).bindPopup(esc(x.n)));RSs.svcR=j.items;
+  $('#svcR').innerHTML=j.items.length?'<p class="sub">Nearest '+k.toLowerCase()+' within '+j.radiusKm+' km, from OpenStreetMap. Hours and details appear only where volunteers added them.</p>'+j.items.map((x,i)=>'<div class="card" style="margin:0"><div class="row sp"><b style="font-size:14px">'+esc(x.n)+'</b><span class="tag">'+(x.d<1000?x.d+' m':(x.d/1000).toFixed(1)+' km')+'</span></div>'+(x.info?'<div class="sub" style="margin-top:2px">'+esc(x.info)+'</div>':'')+'<div class="chips" style="margin-top:8px"><button class="chip" data-a="nav" data-c="svcR" data-i="'+i+'" style="color:var(--acc)">Navigate</button><button class="chip" data-a="via" data-c="svcR" data-i="'+i+'">Add stop</button><button class="chip" data-a="save" data-c="svcR" data-i="'+i+'">Save</button></div></div>').join(''):'<p class="sub">No '+k.toLowerCase()+' found within '+j.radiusKm+' km in OpenStreetMap. Coverage is thinner in rural areas; try another category or move closer to a town.</p>';
+  const pts=j.items.slice(0,8).map(x=>x.ll);if(cur)pts.push(cur);if(pts.length&&!quiet){follow=false;$('#bLoc').style.outline='';map.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:15})}return j.items}
+ catch(e){$('#svcR').innerHTML='<p class="sub" style="color:var(--yellow)">'+esc(e.message)+'</p>';return null}}
+SV.forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k;b.setAttribute('aria-pressed','false');b.onclick=()=>loadSvc(k);$('#svc').append(b)});
+// hazards (local only, always unverified)
+const HT=['Pothole','Accident','Flooding','Landslide','Road construction','Dangerous turn','Traffic congestion','Road closure','Poor road condition'];$('#hzT').innerHTML=HT.map(t=>'<option>'+t+'</option>').join('');
+function drawHz(){hzL.clearLayers();hzs.forEach(h=>L.circleMarker(h.ll,{radius:8,color:'#fff',weight:2,fillColor:h.s=='High'?'#EB5757':'#F2C94C',fillOpacity:1}).addTo(hzL).bindPopup('<b>'+esc(h.t)+'</b><br>Severity: '+h.s+'<br>'+new Date(h.at).toLocaleString('en-IN')+(h.n?'<br>'+esc(h.n):'')+'<br><i>Unverified, local report</i>'))}
+$('#hzB').onclick=()=>$('#hzSheet').classList.add('on');$('#hzX').onclick=()=>$('#hzSheet').classList.remove('on');
+// ride recording
+let rw=null,rec=null,ri=null;
+const card=r=>'<div class="card" style="margin:0"><div class="row sp"><b>'+r.km.toFixed(1)+' km</b><span class="sub">'+new Date(r.t).toLocaleDateString('en-IN')+'</span></div><div class="sub">'+fm(r.min)+(r.min>=1?' &middot; avg '+Math.round(r.km/(r.min/60))+' km/h':'')+'</div></div>';
+function drawRides(){const w=Date.now()-6048e5,m=Date.now()-2592e6,sm=a=>rides.filter(r=>r.t>a).reduce((x,r)=>x+r.km,0);
+ $('#stats').innerHTML='<div class="row sp"><div><div class="sub">7 days</div><div class="big">'+sm(w).toFixed(0)+' km</div></div><div><div class="sub">30 days</div><div class="big">'+sm(m).toFixed(0)+' km</div></div><div><div class="sub">Rides</div><div class="big">'+rides.length+'</div></div></div>';
+ const e='<div class="card empty"><b>No rides yet</b><p class="sub">Tap Start ride on the Rides tab to record one with GPS.</p></div>';
+ $('#rideL').innerHTML=rides.length?rides.slice(0,10).map(card).join(''):e;$('#recent').innerHTML=rides.length?rides.slice(0,3).map(card).join(''):''}
+let rsub=null;
+$('#recB').onclick=()=>{if(rsub){unsub(rsub);rsub=null;clearInterval(ri);lock(false);const min=(Date.now()-rec.t0)/60000;$('#recB').textContent='Start ride';$('#recS').textContent='Not recording';
+  if(rec.n<2||rec.km<.05){toast('Not enough valid GPS data to save this ride');return}rides.unshift({t:rec.t0,km:rec.km,min,max:rec.max});sj('rides',rides);drawRides();toast('Ride saved');return}
+ setLive(true);rec={t0:Date.now(),km:0,last:null,n:0,max:0};lock(true);
+ rsub=sub(p=>{if(p.coords.accuracy>50)return;const c=[p.coords.latitude,p.coords.longitude];if(rec.last){const d=hv(rec.last,c);if(d>.01){rec.km+=d;rec.last=c}}else rec.last=c;rec.n++;if(p.coords.speed!=null)rec.max=Math.max(rec.max,p.coords.speed*3.6);$('#recD').textContent=rec.km.toFixed(1)+' km'});
+ ri=setInterval(()=>$('#recS').textContent='Recording · '+fm((Date.now()-rec.t0)/60000),5000);$('#recS').textContent='Recording…';$('#recB').textContent='Stop and save'};
+// popular destinations (static suggestions)
+const POP=[['Manali, Himachal Pradesh',32.24,77.19],['Leh, Ladakh',34.15,77.58],['Panaji, Goa',15.49,73.83],['Munnar, Kerala',10.09,77.06],['Jaipur, Rajasthan',26.91,75.79]];
+$('#pop').innerHTML=POP.map((d,i)=>'<button class="chip" data-pop="'+i+'">'+short(d[0])+'</button>').join('');
+// profile
+$('#ppl').value=st.get('ppl','');$('#ppl').oninput=()=>st.set('ppl',$('#ppl').value);
+function hi(){$('#hi').textContent=$('#nm').value?'Hello, '+$('#nm').value:'Ready to ride?'}
+$('#nm').value=st.get('name','');$('#city').value=st.get('city','');$('#nm').onchange=()=>{st.set('name',$('#nm').value);hi()};$('#city').onchange=()=>st.set('city',$('#city').value);
+let th=st.get('th','dark');function ap(){document.documentElement.dataset.theme=th;$('#th').textContent=th=='dark'?'Switch to light theme':'Switch to dark theme'}
+$('#th').onclick=()=>{th=th=='dark'?'light':'dark';st.set('th',th);ap()};
+let dl=0;$('#del').onclick=async()=>{if(!dl){dl=1;$('#del').textContent='Tap again to delete everything';setTimeout(()=>{dl=0;$('#del').textContent='Delete my account and data'},4000);return}if(tok)try{await api('DELETE','/me')}catch(e){}try{localStorage.clear()}catch(e){}location.reload()};
+addEventListener('offline',()=>{$('#net').textContent='Offline';$('#net').className='tag r'});addEventListener('online',()=>{$('#net').textContent='OpenStreetMap';$('#net').className='tag g'});
+ap();hi();drawStops();drawSaved();drawHist();drawHz();drawRides();
+
+// ===== Backend client =====
+async function api(m,p,b){let r;try{r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:b?JSON.stringify(b):undefined})}catch(e){throw new Error('Cannot reach the ROAMR server. Start it with: node server.js')}
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status==401&&tok){tok='';st.set('tok','');acct()}throw new Error(j.error||'Request failed')}return j}
+function push(k,v,now){if(!tok||!SYNC.includes(k))return;clearTimeout(pt[k]);const f=()=>api('PUT','/state/'+k,{v}).catch(()=>{});now?f():pt[k]=setTimeout(f,800)}
+tok=st.get('tok','');
+async function afterAuth(){const s=await api('GET','/state'),ks=Object.keys(s);if(ks.length){ks.forEach(k=>{try{localStorage.setItem(k,s[k])}catch(e){}});location.reload()}else{SYNC.forEach(k=>{const v=st.get(k,null);if(v!==null)push(k,v,1)});acct();loadHz();drawG()}}
+async function acct(){const el=$('#acct');
+ if(tok){let m={};try{m=await api('GET','/me')}catch(e){}if(!tok)return;el.innerHTML='<b>'+esc(m.name||'Rider')+'</b><p class="sub" style="margin:2px 0 10px">'+esc(m.email||'')+(m.role=='admin'?' &middot; admin':'')+'. Saved places, rides and settings sync to the server.</p><button class="btn alt" id="so" style="width:100%">Sign out</button>';$('#so').onclick=()=>{tok='';st.set('tok','');acct();drawG();toast('Signed out')};return}
+ el.innerHTML='<b>Create an account or sign in</b><p class="sub" style="margin:2px 0 8px">Sync your data and unlock group rides, shared hazard reports and community posting. Password: 8+ characters.</p><label for="an" style="margin-top:0">Name (new accounts)</label><input id="an" maxlength="40"><label for="ae">Email</label><input id="ae" type="email" autocomplete="email"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password"><div class="row" style="margin-top:12px"><button class="btn" id="li" style="flex:1">Sign in</button><button class="btn alt" id="reg" style="flex:1">Create account</button></div><p class="sub" id="acMsg" style="margin-top:8px"></p>';
+ const au=async p=>{try{const r=await api('POST','/auth/'+p,{email:$('#ae').value,password:$('#ap').value,name:$('#an').value});tok=r.token;st.set('tok',tok);await afterAuth()}catch(e){$('#acMsg').textContent=e.message}};
+ $('#li').onclick=()=>au('login');$('#reg').onclick=()=>au('register')}
+// ===== Shared hazards =====
+const shL=L.layerGroup().addTo(map),grpL=L.layerGroup().addTo(map);let sh=[];
+const SL={unverified:'Unverified',confirmed:'Community-confirmed',verified:'Verified by ROAMR'};
+async function loadHz(){try{const c=map.getCenter();sh=await api('GET','/hazards?lat='+c.lat+'&lng='+c.lng+'&r=60')}catch(e){sh=[]}drawSh()}
+function drawSh(){shL.clearLayers();sh.forEach(h=>L.circleMarker([h.lat,h.lng],{radius:9,color:'#fff',weight:2,fillColor:h.severity=='High'?'#EB5757':'#F2C94C',fillOpacity:1}).addTo(shL).bindPopup('<b>'+esc(h.type)+'</b><br>Severity: '+h.severity+'<br>Reported '+new Date(h.created).toLocaleString('en-IN')+'<br>Expires '+new Date(h.expires).toLocaleString('en-IN')+(h.note?'<br>'+esc(h.note):'')+'<br><i>'+SL[h.status]+' ('+h.confirms+' confirms)</i>'+(tok?'<br><a href="#" onclick="cfh('+h.id+');return false">Confirm it is still there</a>':'')))}
+window.cfh=async id=>{try{await api('POST','/hazards/'+id+'/confirm');toast('Thanks, confirmed');loadHz()}catch(e){toast(e.message)}};
+let ht;map.on('moveend',()=>{clearTimeout(ht);if(map.getZoom()>=7)ht=setTimeout(loadHz,1200)});
+$('#hzOk').onclick=async()=>{const c=map.getCenter(),ll=cur||[c.lat,c.lng],b={type:$('#hzT').value,severity:$('#hzS').value,note:$('#hzN').value,lat:ll[0],lng:ll[1]};
+ try{if(tok){await api('POST','/hazards',b);loadHz();toast('Reported. It shows as unverified until riders confirm it.')}else{hzs.push({t:b.type,s:b.severity,n:b.note,ll,at:Date.now()});sj('hz',hzs);drawHz();toast('Saved on this device only. Sign in to share reports.')}$('#hzN').value='';$('#hzSheet').classList.remove('on')}catch(e){toast(e.message)}};
+// ===== Group rides =====
+const gw={};
+async function drawG(){if(!tok){$('#gl').innerHTML='<div class="card empty"><b>Sign in to ride together</b><p class="sub">Create an account in Profile.</p></div>';grpL.clearLayers();return}
+ try{const l=await api('GET','/groups/mine'),ds=await Promise.all(l.map(g=>api('GET','/groups/'+g.id)));
+  $('#gl').innerHTML=ds.length?ds.map(g=>'<div class="card" style="margin:0"><div class="row sp"><b>'+esc(g.name)+'</b><span class="tag '+(g.status=='started'?'g':'')+'">'+g.status+'</span></div><div class="sub" style="margin:4px 0">Code '+g.code+' &middot; '+g.members.length+' riders</div>'+g.members.map(m=>'<div class="row sp" style="font-size:13px;margin:4px 0"><span>'+esc(m.name||'Rider')+(m.user==g.leader?' (leader)':'')+'</span><span class="sub">'+(m.arrived?'Arrived':m.lat!=null?'Sharing location':'Location private')+'</span></div>').join('')+'<div class="chips" style="margin-top:8px"><button class="chip" data-g="share:'+g.id+'">'+(gw[g.id]!=null?'Stop sharing':'Share my location')+'</button>'+(g.isLeader&&g.status!='ended'?'<button class="chip" data-g="status:'+g.id+':'+(g.status=='started'?'ended':'started')+'">'+(g.status=='started'?'End ride':'Start ride')+'</button>':'')+'<button class="chip" data-g="arr:'+g.id+'">I arrived</button>'+(g.isLeader?'':'<button class="chip" data-g="leave:'+g.id+'">Leave</button>')+'</div></div>').join(''):'<div class="card empty"><b>No group rides</b><p class="sub">Create one or join with a code.</p></div>';
+  grpL.clearLayers();ds.forEach(g=>g.members.forEach(m=>m.lat!=null&&L.circleMarker([m.lat,m.lng],{radius:8,color:'#fff',weight:2,fillColor:'#27AE60',fillOpacity:1}).addTo(grpL).bindTooltip(esc(m.name||'Rider'))))}
+ catch(e){$('#gl').innerHTML='<p class="sub" style="color:var(--yellow)">Could not load groups: '+esc(e.message)+'</p>'}}
+async function gact(a,id,x){try{
+ if(a=='share'){if(gw[id]!=null){unsub(gw[id]);delete gw[id];await api('POST','/groups/'+id+'/share',{on:false});toast('Location sharing is off')}
+  else{if(!navigator.geolocation)return toast('This browser has no GPS support');await api('POST','/groups/'+id+'/share',{on:true});let t=0;setLive(true);gw[id]=sub(p=>{if(Date.now()-t<15000)return;t=Date.now();api('POST','/groups/'+id+'/location',{lat:p.coords.latitude,lng:p.coords.longitude}).catch(()=>{})});toast('Riders in this group see you only while the ride is started')}}
+ else if(a=='status'){await api('POST','/groups/'+id+'/status',{status:x});if(x=='ended'&&gw[id]!=null){unsub(gw[id]);delete gw[id]}}
+ else if(a=='arr')await api('POST','/groups/'+id+'/arrived');else if(a=='leave')await api('POST','/groups/'+id+'/leave');
+ drawG()}catch(e){toast(e.message)}}
+$('#gc').onclick=async()=>{try{await api('POST','/groups',{name:$('#gn').value});$('#gn').value='';drawG()}catch(e){toast(e.message)}};
+$('#join').onclick=async()=>{try{const g=await api('POST','/groups/join',{code:$('#code').value});$('#joinMsg').textContent='Joined '+g.name;$('#code').value='';drawG()}catch(e){$('#joinMsg').textContent=e.message}};
+$$('#rtabs .chip').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.r=='grp')drawG()}));
+setInterval(()=>{if(tok&&$('#rides').classList.contains('on')&&!$('#r-grp').hidden)drawG()},15000);
+// ===== Community =====
+async function drawP(){try{const l=await api('GET','/posts');$('#posts').innerHTML=l.length?l.map(p=>'<div class="card" style="margin:0"><div class="row sp"><b>'+esc(p.name||'Rider')+'</b><span class="sub">'+new Date(p.created).toLocaleDateString('en-IN')+'</span></div><p style="font-size:14px;margin:6px 0 10px;white-space:pre-wrap">'+esc(p.text)+'</p><div class="chips"><button class="chip" data-p="like:'+p.id+'" aria-pressed="'+!!p.liked+'">Like &middot; '+p.likes+'</button><button class="chip" data-p="cm:'+p.id+'">Comments &middot; '+p.comments+'</button><button class="chip" data-p="rep:'+p.id+'">Report</button></div><div id="cm'+p.id+'"></div></div>').join(''):'<div class="card empty"><b>No posts yet</b><p class="sub">Be the first to share a story.</p></div>'}catch(e){$('#posts').innerHTML='<p class="sub" style="color:var(--yellow)">'+esc(e.message)+'</p>'}}
+async function pact(a,id){try{if(!tok&&a!='cm')return toast('Sign in to do that');
+ if(a=='like'){await api('POST','/posts/'+id+'/like');drawP()}
+ else if(a=='rep'){await api('POST','/posts/'+id+'/report',{reason:'reported'});toast('Reported. Thanks for helping keep ROAMR safe.')}
+ else if(a=='send'){await api('POST','/posts/'+id+'/comments',{text:$('#cx'+id).value});drawP()}
+ else{const c=await api('GET','/posts/'+id+'/comments');$('#cm'+id).innerHTML=c.map(x=>'<div class="sub" style="margin-top:6px"><b>'+esc(x.name||'Rider')+'</b> '+esc(x.text)+'</div>').join('')+(tok?'<div class="row" style="margin-top:8px"><input id="cx'+id+'" maxlength="300" placeholder="Add a comment"><button class="btn" data-p="send:'+id+'">Send</button></div>':'')}}catch(e){toast(e.message)}}
+$('#pp').onclick=async()=>{if(!tok)return toast('Sign in to post');try{await api('POST','/posts',{text:$('#pt').value});$('#pt').value='';drawP()}catch(e){toast(e.message)}};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const [a,id,x]=g.dataset.g.split(':');gact(a,id,x)}const p=e.target.closest('[data-p]');if(p){const [a,id]=p.dataset.p.split(':');pact(a,id)}});
+// ===== Safety: SOS text, safe-arrival check-in =====
+const ecNum=()=>st.get('ec','').replace(/[^+\d]/g,'');
+$('#sosShare').onclick=()=>getPos(()=>{const link='https://www.openstreetmap.org/?mlat='+cur[0]+'&mlon='+cur[1]+'#map=16/'+cur[0]+'/'+cur[1];if(tok)api('POST','/sos',{lat:cur[0],lng:cur[1]}).catch(()=>{});if(!ecNum())return toast('Add a trusted contact number in Profile first');location.href='sms:'+ecNum()+'?body='+encodeURIComponent('I need help. My location: '+link)});
+function drawCi(){const d=+st.get('ci',0),el=$('#ciS');if(!d){el.textContent='No check-in active.';$('#ciGo').textContent='Start check-in';$('#ciB').innerHTML='';return}
+ const left=d-Date.now();$('#ciGo').textContent='I arrived safely';
+ if(left>0){el.textContent='Check in within '+fm(left/6e4)+'.';$('#ciB').innerHTML=''}
+ else{el.textContent='Check-in missed.';$('#ciB').innerHTML='<div class="card" style="border:1px solid var(--red)"><b style="color:var(--red)">Check-in missed</b><p class="sub" style="margin:4px 0 10px">ROAMR cannot alert your contact automatically yet. Message them now.</p><button class="btn" id="ciMsg" style="background:var(--red);color:#fff">Message my contact</button></div>';$('#ciMsg').onclick=()=>{if(!ecNum())return toast('Add a trusted contact number in Profile first');location.href='sms:'+ecNum()+'?body='+encodeURIComponent('I missed my ROAMR safe-arrival check-in. Please call me.')}}}
+$('#ciGo').onclick=()=>{st.set('ci',+st.get('ci',0)?'0':String(Date.now()+$('#cim').value*6e4));drawCi()};
+setInterval(drawCi,30000);
+acct();drawCi();loadHz();if(tok)drawG();drawP();
+
+// ===== Ride companion (voice chat) and live GPS controls =====
+const chat=[],pick=a=>a[Math.floor(Math.random()*a.length)];let lastCk=Date.now();
+function bub(r,t){chat.push({role:r=='u'?'user':'assistant',content:t});const d=document.createElement('div');d.className='m '+r;d.textContent=t;$('#chMsgs').append(d);$('#chMsgs').scrollTop=1e9}
+function speak(t){if(!$('#vr').checked)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';speechSynthesis.speak(u)}catch(e){}}
+function ctx(){return{speed:gps.speed!=null?Math.round(gps.speed*3.6):null,place:gps.place||null,rideMin:rsub?Math.round((Date.now()-rec.t0)/6e4):null,navigating:!!nav,hour:new Date().getHours()}}
+const NEAR=[[/petrol|fuel|gas station|pump/,'Petrol pumps','petrol pump'],[/hospital|doctor|medical/,'Hospitals','hospital'],[/mechanic|puncture|breakdown|repair|tyre|tire|garage/,'Mechanics','mechanic'],[/\batm\b|cash/,'ATMs','ATM'],[/hungry|food|dhaba|restaurant|lunch|dinner|breakfast|\beat\b/,'Food','place to eat'],[/\bchai\b|\btea\b|coffee|cafe/,'Cafes','cafe'],[/hotel|homestay|place to stay|where.*sleep/,'Hotels','hotel'],[/pharmacy|medicine/,'Pharmacies','pharmacy'],[/police/,'Police','police station']];
+async function intent(t){const l=t.toLowerCase();
+ if(/\bsos\b|accident|crash|help me|emergency|in danger/.test(l))return'If you are in danger, call 112 right now. I cannot call for you. Open SOS to text your location to your trusted contact.';
+ if(/tired|sleepy|drowsy|yawn|can.?t focus/.test(l)){const it=await loadSvc('Petrol pumps');return'Please do not push on. Pull over somewhere safe soon. '+(it&&it[0]?'The nearest petrol pump is '+it[0].n+', about '+fmd(it[0].d)+' away, and it is on your Explore tab.':'Look for a well-lit petrol pump or dhaba.')+' Splash some water on your face and rest before riding again.'}
+ for(const [re,k,nm] of NEAR)if(re.test(l)){const it=await loadSvc(k);if(it===null)return'I could not search for a '+nm+' right now. Check your connection and try again.';return it.length?'The nearest '+nm+' is '+it[0].n+', about '+fmd(it[0].d)+' away. I listed it on your Explore tab. Tap Navigate there when you are stopped.':'I could not find a '+nm+' in the map data nearby. Coverage is thinner in rural areas.'}
+ if(/where am i|my location|which place|what place/.test(l))return gps.place?'You are near '+gps.place+'.':cur?'I have your GPS position but not the place name yet.':'I do not have a GPS fix yet. Turn on live location on the Home tab.';
+ if(/how fast|my speed|\bspeed\b/.test(l))return gps.speed!=null?'You are doing about '+Math.round(gps.speed*3.6)+' kilometres per hour.':'I cannot read your speed yet.';
+ if(/how long|riding time|ride time/.test(l))return rsub?'You have been riding for '+fm((Date.now()-rec.t0)/6e4)+'.':'No ride is being recorded. Start one on the Rides tab.';
+ if(/\beta\b|how far|when.*(arrive|reach)/.test(l))return nav?(nav.rem/1000).toFixed(1)+' kilometres to go, arriving around '+(nav.eta?nav.eta.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'soon')+'.':'No navigation is running. Plan a route on the Explore tab.';
+ if(/(log|add|had|drank).*(water|sip)/.test(l)){addW(250);return'Logged 250 millilitres. Stay hydrated.'}
+ if(/water|thirst|hydrat/.test(l))return'Take a sip at your next safe stop. Say log water afterwards and I will add 250 millilitres. You are at '+ml+' millilitres today.';
+ return null}
+const FACTS=['India has one of the largest road networks in the world, more than six million kilometres.','The Manali to Leh road crosses several passes above five thousand metres.','The Golden Quadrilateral highway links Delhi, Mumbai, Chennai and Kolkata.','Kanyakumari is the southernmost tip of mainland India.','The Mumbai to Pune Expressway opened in 2002 as one of the first six-lane concrete expressways in India.'];
+const TIPS=['Look far ahead, not just at the road in front of your wheel. It gives you more time to react.','Keep a bigger gap than you think you need, especially behind trucks and buses.','Take a short break every couple of hours, and sip water even if you do not feel thirsty.','Before a long ride, check tyre pressure, chain tension and brakes.'];
+function offline(t){const l=t.toLowerCase();
+ if(/joke|funny/.test(l))return'Why did the motorcycle fall over? It was two tired.';
+ if(/fact|trivia|tell me something|bored|story/.test(l))return pick(FACTS);
+ if(/\btip\b|advice|safe/.test(l))return pick(TIPS);
+ if(/thank/.test(l))return'Any time. Ride safe.';
+ if(/\b(hi|hello|hey)\b/.test(l))return'Hello rider. I am here for company. Ask for a fun fact, the nearest petrol pump, or just chat.';
+ return'I am in offline mode, so I can help with petrol pumps, food, hospitals, your location, speed and ride time, plus facts and tips. For open conversation, whoever runs this server can connect a free AI provider. Want a fun fact?'}
+let busy=false;
+async function send(t){t=t.trim();if(!t||busy)return;busy=true;$('#chIn').value='';bub('u',t);let r=null,src='Offline';
+ try{r=await intent(t);if(r)src=$('#chSrc').textContent;else{const j=await api('POST','/chat',{messages:chat.slice(-10),context:ctx()});if(j.reply){r=j.reply;src='AI'}}}catch(e){if(/Slow down|hourly limit/.test(e.message))r=e.message}
+ if(!r)r=offline(t);if(src=='AI'||!r)$('#chSrc').textContent='AI';else if(src=='Offline')$('#chSrc').textContent='Offline';$('#chSrc').className=$('#chSrc').textContent=='AI'?'tag g':'tag';
+ bub('a',r);speak(r);busy=false}
+$('#chSend').onclick=()=>send($('#chIn').value);$('#chIn').onkeydown=e=>{if(e.key=='Enter')send($('#chIn').value)};
+$('#chatFab').onclick=()=>{$('#chatSheet').classList.add('on');$('#chatFab').style.display='none';$('#chatFab').textContent='Talk';if(!chat.length)bub('a','Hi, I am your ride companion. Ask for the nearest petrol pump, a fun fact, or just talk. Keep your eyes on the road and use your voice while riding.')};
+$('#chX').onclick=()=>{$('#chatSheet').classList.remove('on');$('#chatFab').style.display='';try{speechSynthesis.cancel()}catch(e){}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#mic').onclick=()=>{if(!SR)return toast('Voice input is not supported in this browser. Chrome on Android or desktop works.');const r=new SR();r.lang='en-IN';r.interimResults=false;r.onresult=e=>send(e.results[0][0].transcript);r.onerror=e=>toast(e.error=='not-allowed'?'Microphone permission denied':'I could not hear you');r.onend=()=>{$('#mic').textContent='Talk'};$('#mic').textContent='Listening…';try{r.start()}catch(e){}};
+$('#cmp').value=st.get('cmp','0');$('#cmp').onchange=()=>st.set('cmp',$('#cmp').value);
+setInterval(()=>{const n=+$('#cmp').value;if(!n||!(rsub||nav)||Date.now()-lastCk<n*6e4)return;lastCk=Date.now();const m=Math.round((Date.now()-(rsub?rec.t0:nav.t0))/6e4);
+ const t=m>=90?"You've been riding about "+m+" minutes. A break at the next safe petrol pump or rest stop is a good idea. How are you feeling?":"Quick check-in. "+m+" minutes in. How are you feeling? A sip of water at the next safe stop is a good idea.";
+ bub('a',t);speak(t);if(!$('#chatSheet').classList.contains('on')){toast(t);$('#chatFab').textContent='1 new'}},30000);
+$('#liveB').onclick=()=>setLive(!gps.on);
+['Petrol pumps','Mechanics','Hospitals','Food'].forEach(k=>{const b=document.createElement('button');b.className='chip';b.textContent=k+' near me';b.onclick=()=>{go('explore');loadSvc(k)};$('#qn').append(b)});
+badge();if(navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state=='granted'&&st.get('live','0')=='1')setLive(true)}).catch(()=>{});
+
+// ===== AI Co-Rider: OpenAI Realtime over WebRTC. Only short-lived tokens reach the browser. =====
+const CRT=['Indian travel & history','Motorcycle touring','Interesting facts','General knowledge','Humour & jokes','Music & entertainment','Destination information','Road-trip games & quizzes'];
+let crP=Object.assign({lang:'auto',style:'friendly',len:'short',freq:'off',topics:CRT.slice(0,4)},J('cr',{}));
+const CR={pc:null,dc:null,ms:null,au:null,s:'idle',muted:false,hist:[],done:new Set(),tries:0,quietUntil:0,pauseUntil:0,busy:false,userSpeaking:false,last:Date.now(),connT:0,ended:true,dropping:false,wl:null};
+const SN={idle:['Not connected',''],connecting:['Connecting…',''],listening:['Listening','g'],speaking:['Speaking','g'],muted:['Muted','r'],reconnecting:['Reconnecting…',''],error:['Error','r']};
+function setS(s,msg){CR.s=s;const [t,c]=SN[s];$('#crTag').textContent=t;$('#crTag').className='tag '+c;$('#crOrb').className='orb '+(s=='listening'?'listen':s=='speaking'?'speak':s=='muted'?'muted':'');
+ const live=['connecting','listening','speaking','muted','reconnecting'].includes(s);$('#crGo').textContent=live?'End conversation':'Start conversation';$('#crMute').disabled=!(s=='listening'||s=='speaking'||s=='muted');$('#chatFab').textContent=live?'Live':'Co-Rider';
+ $('#crMsg').textContent=msg||{idle:'Tap Start, then just talk. Use a helmet headset and keep your eyes on the road.',connecting:'Connecting to your Co-Rider…',listening:'I am listening. Just talk.',speaking:'Speaking. Talk any time to interrupt.',muted:'Microphone muted. Tap Unmute to talk.',reconnecting:'Connection dropped. Reconnecting…',error:''}[s]}
+const crSave=restart=>{sj('cr',crP);crPrefsLive();if(restart&&!CR.ended)crSwap()};
+function crUI(){const o=(a,v)=>a.map(([k,l])=>'<option value="'+k+'"'+(k==v?' selected':'')+'>'+l+'</option>').join('');
+ $('#crPrefs').innerHTML='<label for="crLang" style="margin-top:0">Language</label><select id="crLang">'+o([['auto','Auto (English, Hindi, Hinglish)'],['en','English'],['hi','Hindi'],['hinglish','Hinglish']],crP.lang)+'</select>'+
+ '<label for="crStyle">Personality</label><select id="crStyle">'+o([['friendly','Friendly and funny'],['story','Storyteller'],['calm','Calm and quiet']],crP.style)+'</select>'+
+ '<label for="crLen">Response length</label><select id="crLen">'+o([['short','Short'],['long','Longer stories when I ask']],crP.len)+'</select>'+
+ '<label for="crFreq">Speaking up on its own</label><select id="crFreq">'+o([['off','Only when I talk'],['low','Occasionally (about every 10 min)'],['mid','Regularly (about every 5 min)'],['high','Chatty (every 2 to 3 min)']],crP.freq)+'</select>'+
+ '<label>Topics</label><div class="chips" id="crTop">'+CRT.map(t=>'<button class="chip" data-tp="'+esc(t)+'" aria-pressed="'+crP.topics.includes(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
+ '<label for="crMic">Microphone (Bluetooth headset or helmet intercom)</label><select id="crMic"></select><label for="crSpk">Speaker</label><select id="crSpk"></select>';
+ [['crLang','lang'],['crStyle','style'],['crLen','len'],['crFreq','freq']].forEach(([i,k])=>{$('#'+i).onchange=e=>{crP[k]=e.target.value;crSave()}});
+ $$('#crTop .chip').forEach(b=>b.onclick=()=>{const t=b.dataset.tp,on=!crP.topics.includes(t);crP.topics=on?[...crP.topics,t]:crP.topics.filter(x=>x!=t);b.setAttribute('aria-pressed',on);crSave()});
+ $('#crMic').onchange=e=>{crP.mic=e.target.value;crSave(true)};
+ $('#crSpk').onchange=async e=>{crP.spk=e.target.value;crSave();if(CR.au&&CR.au.setSinkId)try{await CR.au.setSinkId(crP.spk)}catch(x){toast('This browser cannot switch speakers')}};crDevices()}
+async function crDevices(){if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;try{const d=await navigator.mediaDevices.enumerateDevices(),mk=(k,sel,cu)=>{sel.innerHTML='<option value="">System default</option>'+d.filter(x=>x.kind==k).map(x=>'<option value="'+esc(x.deviceId)+'"'+(x.deviceId==cu?' selected':'')+'>'+esc(x.label||(k=='audioinput'?'Microphone':'Speaker'))+'</option>').join('')};mk('audioinput',$('#crMic'),crP.mic);mk('audiooutput',$('#crSpk'),crP.spk);$('#crSpk').disabled=!HTMLMediaElement.prototype.setSinkId}catch(e){}}
+function crHist(r,t){CR.hist.push({r,t:String(t).slice(0,300),at:Date.now()});if(CR.hist.length>80)CR.hist.shift();crRender()}
+function crRender(){const e=$('#crHist');e.innerHTML=CR.hist.length?CR.hist.map(h=>'<div class="m '+(h.r=='you'?'u':'a')+'" style="max-width:100%">'+esc(h.t)+'</div>').join(''):'<p class="sub">Nothing yet. What you and your Co-Rider say during this ride appears here.</p>';e.scrollTop=1e9}
+function crSend(o){if(CR.dc&&CR.dc.readyState=='open'){CR.dc.send(JSON.stringify(o));return true}return false}
+function crCtx(){const f=[];if(gps.speed!=null)f.push('speed '+Math.round(gps.speed*3.6)+' km/h');if(gps.place)f.push('near '+gps.place);if(rsub)f.push('riding for '+Math.round((Date.now()-rec.t0)/6e4)+' minutes');if(nav&&dest)f.push('navigating to '+short(dest.n)+', about '+(nav.rem/1000).toFixed(0)+' km left');return f.length?'Live app context (real data): '+f.join(', ')+'.':''}
+const crSys=t=>crSend({type:'conversation.item.create',item:{type:'message',role:'system',content:[{type:'input_text',text:t}]}});
+function crPrefsLive(){if(CR.dc&&CR.dc.readyState=='open')api('POST','/corider/instructions',{prefs:crP}).then(j=>crSend({type:'session.update',session:{type:'realtime',instructions:j.instructions}})).catch(()=>{})}
+async function crLock(on){try{if(on&&navigator.wakeLock)CR.wl=await navigator.wakeLock.request('screen');else if(CR.wl){CR.wl.release();CR.wl=null}}catch(e){}}
+function crCleanup(){try{if(CR.dc){CR.dc.onclose=null;CR.dc.close()}}catch(e){}try{if(CR.pc){CR.pc.onconnectionstatechange=null;CR.pc.close()}}catch(e){}try{if(CR.ms)CR.ms.getTracks().forEach(t=>{t.onended=null;t.stop()})}catch(e){}if(CR.au)CR.au.srcObject=null;CR.dc=CR.pc=CR.ms=null;CR.busy=false}
+async function crStart(){if(!CR.ended)return;
+ if(!tok){setS('error','Sign in from the Profile tab first. The Co-Rider uses your ROAMR account.');return}
+ if(!navigator.mediaDevices||!window.RTCPeerConnection){setS('error','This browser does not support live voice. Try Chrome or Safari.');return}
+ CR.ended=false;CR.tries=0;CR.hist=[];CR.done=new Set();CR.last=Date.now();crRender();crLock(true);await crConnect(false)}
+async function crConnect(resume){setS(resume?'reconnecting':'connecting');
+ try{const cfg=await api('GET','/corider/status');if(!cfg.configured)throw new Error('The server has no OpenAI key yet. Set OPENAI_API_KEY on the server (see the README).');
+  CR.ms=await navigator.mediaDevices.getUserMedia({audio:{deviceId:crP.mic?{ideal:crP.mic}:undefined,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const tr=CR.ms.getAudioTracks()[0];tr.enabled=!CR.muted;tr.onended=()=>crDrop();crDevices();
+  const ses=await api('POST','/corider/session',{prefs:crP});
+  const pc=new RTCPeerConnection();CR.pc=pc;const au=CR.au||(CR.au=document.createElement('audio'));au.autoplay=true;au.setAttribute('playsinline','');au.volume=1;
+  if(crP.spk&&au.setSinkId)try{await au.setSinkId(crP.spk)}catch(e){}
+  pc.ontrack=e=>{au.srcObject=e.streams[0]};pc.addTrack(tr,CR.ms);
+  const dc=pc.createDataChannel('oai-events');CR.dc=dc;
+  dc.onopen=()=>{CR.tries=0;CR.dropping=false;CR.connT=Date.now();setS(CR.muted?'muted':'listening');crOpened(resume)};
+  dc.onmessage=e=>{try{crEv(JSON.parse(e.data))}catch(x){}};dc.onclose=()=>crDrop();
+  pc.onconnectionstatechange=()=>{if(['failed','disconnected','closed'].includes(pc.connectionState))crDrop()};
+  const off=await pc.createOffer();await pc.setLocalDescription(off);
+  const r=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',body:off.sdp,headers:{Authorization:'Bearer '+ses.value,'Content-Type':'application/sdp'}});
+  if(!r.ok)throw new Error('OpenAI refused the voice connection (HTTP '+r.status+').');
+  await pc.setRemoteDescription({type:'answer',sdp:await r.text()})}
+ catch(e){crCleanup();const m=e.name=='NotAllowedError'?'Microphone permission was denied. Allow the microphone for this site.':e.name=='NotFoundError'?'No microphone found. Connect your headset and try again.':e.message;
+  if(resume&&!CR.ended){CR.dropping=true;crRetry()}else{CR.ended=true;crLock(false);setS('error',m)}}}
+function crOpened(resume){const c=crCtx();if(c)crSys(c);
+ if(resume&&CR.hist.length)crSys('Earlier in this ride you and the rider talked about: '+CR.hist.slice(-8).map(h=>(h.r=='you'?'Rider: ':'You: ')+h.t).join(' | ').slice(0,1200)+'. Continue naturally without repeating yourself.');
+ if(!resume)crSend({type:'response.create',response:{instructions:'Greet the rider warmly in one short sentence, in their preferred language, and ask what they feel like talking about. Do not mention these instructions.'}})}
+function crDrop(){if(CR.ended||CR.dropping)return;CR.dropping=true;crCleanup();crRetry()}
+function crRetry(){if(++CR.tries>3){CR.ended=true;CR.dropping=false;crLock(false);setS('error','Connection lost. Tap Start to reconnect.');return}setS('reconnecting');setTimeout(async()=>{CR.dropping=false;if(!CR.ended)await crConnect(true)},800*CR.tries)}
+function crSwap(){if(CR.ended)return;CR.dropping=true;crCleanup();CR.tries=0;setTimeout(async()=>{CR.dropping=false;if(!CR.ended)await crConnect(true)},300)}
+function crEnd(){CR.ended=true;crCleanup();CR.muted=false;$('#crMute').textContent='Mute';crLock(false);setS('idle')}
+function crEv(e){switch(e.type){
+ case'input_audio_buffer.speech_started':CR.userSpeaking=true;CR.last=Date.now();break;
+ case'input_audio_buffer.speech_stopped':CR.userSpeaking=false;CR.last=Date.now();break;
+ case'response.created':CR.busy=true;if(!CR.muted)setS('speaking');break;
+ case'response.output_audio_transcript.done':if(e.transcript)crHist('co',e.transcript);break;
+ case'conversation.item.input_audio_transcription.completed':if(e.transcript&&e.transcript.trim())crHist('you',e.transcript.trim());break;
+ case'response.done':CR.busy=false;CR.last=Date.now();if(!CR.muted)setS('listening');
+  if(e.response&&e.response.status=='failed'){const d=e.response.status_details,m=d&&d.error&&d.error.message;setS(CR.s,'The voice reply failed'+(m?': '+m:'')+'. Keep talking to try again.')}
+  crTools(e.response);break;
+ case'error':setS(CR.s,'Voice error: '+((e.error&&e.error.message)||'unknown error'));break}}
+// Tools run inside the app and return only real data. Nothing is invented.
+const TOOLS={
+ get_current_location:()=>cur?{lat:+cur[0].toFixed(5),lng:+cur[1].toFixed(5),accuracy_m:Math.round(gps.acc||0),place:gps.place||null,speed_kmh:gps.speed!=null?Math.round(gps.speed*3.6):null,heading_deg:gps.hdg!=null&&!isNaN(gps.hdg)?Math.round(gps.hdg):null}:{error:'No GPS fix yet. Live location may be off or blocked.'},
+ get_route_status:()=>{if(nav){const up=nav.r.steps[nav.i+1];return{navigating:true,destination:dest?short(dest.n):null,distance_remaining_km:+(nav.rem/1000).toFixed(1),eta_local_time:nav.eta?nav.eta.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):null,next_instruction:up?stepText(up):null,next_instruction_in_m:up&&cur?Math.round(hv(cur,up.ll)*1000):null}}
+  if(dest&&rts[sel])return{navigating:false,destination:short(dest.n),planned_distance_km:+rts[sel].km.toFixed(1),planned_duration_min:Math.round(rts[sel].min),note:'Route planned but navigation has not started.'};return{navigating:false,note:'No route is set.'}},
+ find_nearby:async a=>{if(!SV.includes(a.category))return{error:'Unknown category'};const it=await loadSvc(a.category,true);return it===null?{error:'Nearby search is unavailable right now.'}:{category:a.category,results:it.slice(0,3).map(x=>({name:x.n,distance_m:x.d,details:x.info||null})),note:it.length?'From OpenStreetMap; also listed on the Explore tab.':'Nothing found in the map data nearby.'}},
+ get_ride_stats:()=>rsub?{ride_active:true,minutes:Math.round((Date.now()-rec.t0)/6e4),km:+rec.km.toFixed(1),top_speed_kmh:Math.round(rec.max)}:{ride_active:false,note:'No ride is being recorded.'},
+ get_saved_trips:()=>hist.length?{trips:hist.slice(0,5).map(h=>({from:short(h.a.n),to:short(h.b.n),km:Math.round(h.km),hours:+(h.min/60).toFixed(1)}))}:{trips:[],note:'No saved trips yet.'},
+ log_water:a=>{const n=Math.max(50,Math.min(1000,Math.round(+a.amount_ml||0)));addW(n);return{logged_ml:n,total_today_ml:ml}},
+ pause_talking:a=>{const m=Math.max(1,Math.min(120,Math.round(+a.minutes||10)));CR.quietUntil=Date.now()+m*6e4;return{ok:true,quiet_minutes:m}},
+ end_conversation:()=>{setTimeout(crEnd,2500);return{ok:true}}};
+async function crTools(r){const calls=((r&&r.output)||[]).filter(x=>x.type=='function_call'&&!CR.done.has(x.call_id));if(!calls.length)return;
+ for(const c of calls){CR.done.add(c.call_id);let out;try{const a=c.arguments?JSON.parse(c.arguments):{};out=TOOLS[c.name]?await TOOLS[c.name](a):{error:'Unknown tool'}}catch(x){out={error:String(x.message||x)}}
+  crSend({type:'conversation.item.create',item:{type:'function_call_output',call_id:c.call_id,output:JSON.stringify(out)}})}
+ crSend({type:'response.create'})}
+// Safety: spoken navigation always wins. The Co-Rider is cut off and ducked, and stays quiet through alerts.
+function crDuck(on){if(!CR.au)return;CR.au.volume=on?.1:1;if(on&&CR.busy){crSend({type:'response.cancel'});crSend({type:'output_audio_buffer.clear'})}}
+function crPause(ms){CR.pauseUntil=Date.now()+ms;crDuck(true);setTimeout(()=>{if(Date.now()>=CR.pauseUntil)crDuck(false)},ms+50)}
+setInterval(()=>{if(CR.s!='listening'&&CR.s!='speaking')return;if(CR.muted||crP.freq=='off'||CR.busy||CR.userSpeaking)return;const n=Date.now();if(n<CR.quietUntil||n<CR.pauseUntil)return;
+ if(n-CR.last<{low:600,mid:300,high:150}[crP.freq]*1000)return;CR.last=n;const c=crCtx();if(c)crSys(c);
+ crSend({type:'response.create',response:{instructions:'The rider has been quiet. Offer one short, interesting remark, fact, joke or quiz question that fits their chosen topics. One or two sentences'+(nav?', and very short because they are navigating':'')+'. If it is a quiz, wait for their answer.'}})},15000);
+setInterval(()=>{if(!CR.ended&&CR.connT&&Date.now()-CR.connT>55*6e4&&!CR.busy&&CR.s!='reconnecting')crSwap()},30000);
+if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{crDevices();if(!CR.ended&&CR.ms){const t=CR.ms.getAudioTracks()[0];if(!t||t.readyState=='ended')crDrop()}});
+$('#crGo').onclick=()=>CR.ended?crStart():crEnd();
+$('#crMute').onclick=()=>{CR.muted=!CR.muted;const t=CR.ms&&CR.ms.getAudioTracks()[0];if(t)t.enabled=!CR.muted;$('#crMute').textContent=CR.muted?'Unmute':'Mute';setS(CR.muted?'muted':CR.busy?'speaking':'listening')};
+const crOpen=()=>{$('#crSheet').classList.add('on');$('#chatFab').style.display='none';crDevices();crRender()};
+$('#chatFab').onclick=crOpen;
+$('#crClose').onclick=()=>{$('#crSheet').classList.remove('on');$('#chatFab').style.display=''};
+$('#crText').onclick=()=>{$('#crSheet').classList.remove('on');$('#chatSheet').classList.add('on');if(!chat.length)bub('a','Hi, I am your text companion. For voice, close this and open the AI Co-Rider.')};
+{const b=document.createElement('button');b.className='chip';b.textContent='AI Co-Rider';b.style.color='var(--acc)';b.onclick=crOpen;$('#qn').prepend(b)}
+crUI();setS('idle');crRender();
+</script></body></html>

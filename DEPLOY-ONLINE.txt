@@ -1,0 +1,14 @@
+ROAMR online (a real https link that works on your phone) - about 10 minutes, free, no installs
+
+1. Go to github.com, make a free account, click New repository, name it roamr, click Create.
+2. On the new repository page click "uploading an existing file". Unzip roamr-app.zip, open the roamr-app folder,
+   select EVERYTHING inside it (including render.yaml) and drag it into the browser. Click Commit changes.
+3. Go to render.com, sign up with your GitHub account.
+4. Click New > Blueprint, pick your roamr repository, click Apply.
+5. When it asks for OPENAI_API_KEY paste your NEW key there (Render keeps it secret on the server). Click Apply/Deploy.
+6. In a few minutes Render shows a link like https://roamr-xxxx.onrender.com . Open it on your phone. That is your app.
+
+Good to know about the free plan:
+- The app falls asleep after 15 minutes without visitors and takes about a minute to wake up.
+- Accounts, saved data and group rides are erased whenever Render restarts the app (the free plan has no permanent disk).
+  A paid disk or a real database fixes this.

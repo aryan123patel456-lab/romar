@@ -1,0 +1,11 @@
+ROAMR - how to run it (3 steps)
+
+1. ONE TIME: install Node.js (the LTS version) from https://nodejs.org . Just click Next through the installer.
+2. Windows: double-click  start.bat      Mac: double-click  start.command      Linux: run  ./start.sh
+   Your browser opens ROAMR by itself.
+3. The first time, a black window asks for your OpenAI API key. Paste it (nothing shows while you type) and press Enter.
+   It is saved only on this computer. Press Enter to skip if you don't want the AI Co-Rider yet.
+
+Mac: if it says the file can't be opened, right-click it, choose Open, then Open.
+To change the key later: close the window, delete the file  data/.openai_key  and start again.
+Allow location and microphone when the browser asks.
