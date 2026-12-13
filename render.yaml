@@ -15,5 +15,7 @@ services:
         generateValue: true
       - key: OPENAI_API_KEY
         sync: false
+      - key: GOOGLE_MAPS_API_KEY
+        sync: false
       - key: OSM_USER_AGENT
         value: ROAMR/0.4 (your-email@example.com)

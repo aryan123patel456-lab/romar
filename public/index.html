@@ -87,6 +87,7 @@ main{position:relative;z-index:1}main.mm{padding:0;overflow:hidden}
 #app[data-scr=explore][data-xs=half] #chatFab{bottom:calc(56% + 66px)}#app[data-scr=explore][data-xs=full] #chatFab{display:none}#app[data-nav="1"][data-scr=explore] #chatFab{display:block;bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 .onb{position:absolute;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:28px;text-align:center}.onb[hidden]{display:none}
 .onb ul{list-style:none;padding:0;margin:18px 0;text-align:left;color:var(--tx2);font-size:14px;line-height:1.9}.onb li:before{content:"\2713  ";color:var(--acc);font-weight:700}
+#explore.gm #map{bottom:var(--xsh,176px);height:auto;transition:bottom .25s}#explore.gm.navm #map,#explore.gm #map.fs{bottom:0}
 </style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></head><body>
 <div id="app">
 <main>
@@ -108,8 +109,8 @@ main{position:relative;z-index:1}main.mm{padding:0;overflow:hidden}
 </section>
 
 <section class="screen" id="explore">
-<div id="map"><div class="mc"><button id="bLoc" aria-label="My location">&#9678;</button><button id="bRec" aria-label="Recenter">&#10530;</button><button id="bLy" aria-label="Map style">&#9638;</button><button id="bFs" aria-label="Fullscreen">&#9974;</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button></div>
-<div class="nb" id="nb" hidden></div><div class="spd" id="spd" hidden><b class="big" id="spdV">&ndash;</b> <span class="sub">km/h</span> <span class="sub" id="hdg"></span></div></div>
+<div id="map"></div><div class="mc"><button id="bLoc" aria-label="My location">&#9678;</button><button id="bRec" aria-label="Recenter">&#10530;</button><button id="bLy" aria-label="Map style">&#9638;</button><button id="bTr" aria-label="Live traffic" hidden>&#9873;</button><button id="bFs" aria-label="Fullscreen">&#9974;</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button></div>
+<div class="nb" id="nb" hidden></div><div class="spd" id="spd" hidden><b class="big" id="spdV">&ndash;</b> <span class="sub">km/h</span> <span class="sub" id="hdg"></span></div>
 <div class="sbar"><input id="q" placeholder="Search any city, town, village or place" aria-label="Search places" autocomplete="off" enterkeyhint="search"><button class="x" id="qx" hidden aria-label="Clear search">&#10005;</button><button class="btn" id="qb">Search</button></div>
 <div class="sres" id="qr" hidden></div>
 <button id="nEnd">End</button>
@@ -120,7 +121,7 @@ main{position:relative;z-index:1}main.mm{padding:0;overflow:hidden}
 <div class="chips" style="margin-top:6px"><button class="chip" data-pk="start">Pick start on map</button><button class="chip" data-pk="dest">Pick destination on map</button><button class="chip" data-pk="me">Set my location on map</button></div>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="useLoc">My GPS as start</button><button class="btn alt" id="clr">Clear</button></div>
 <h2 style="margin:14px 0 8px">Route preferences</h2><div class="chips" id="prefs"></div>
-<p class="sub" style="margin-top:8px">Public OSRM returns ordinary car-profile routes, not motorcycle-specific ones. Preferences are saved with the trip but do not change the route yet.</p>
+<p class="sub" style="margin-top:8px">With Google Maps connected, routes use Google&rsquo;s two-wheeler mode and the avoid tolls/highways options. Otherwise they come from OpenStreetMap (OSRM), which gives ordinary car-profile routes.</p>
 <button class="btn" id="go" style="width:100%;margin-top:12px">Calculate route</button></div>
 <div id="routes"></div>
 <div class="row" id="rAct" hidden style="margin-bottom:10px"><button class="btn" id="startNav">Start navigation</button><button class="btn alt" id="saveR">Save</button><button class="btn alt" id="shareR">Share</button></div>
@@ -150,7 +151,7 @@ main{position:relative;z-index:1}main.mm{padding:0;overflow:hidden}
  <div class="card" id="acct"></div>
  <h2>Settings</h2><div class="card"><label for="nm" style="margin-top:0">Display name</label><input id="nm" maxlength="30"><label for="city">Home city</label><input id="city" maxlength="40"><button class="btn alt" id="th" style="width:100%;margin-top:14px"></button><button class="btn alt" id="del" style="width:100%;margin-top:8px;color:var(--red)">Delete my account and data</button></div><h2>Emergency contacts</h2>
  <div class="card"><label style="margin-top:0" for="ec">Trusted contact phone</label><div class="row"><input id="ec" type="tel" placeholder="+91"><button class="btn" id="saveEc">Save</button></div><p class="sub" id="ecMsg" style="margin-top:8px"></p></div>
- <h2>Help</h2><div class="card"><button class="btn alt" id="dg" style="width:100%">Test location, search and maps</button><div id="dgOut" style="margin-top:10px"></div><button class="btn" id="instB" hidden style="width:100%;margin-top:10px">Install ROAMR on this phone</button><p class="sub" style="margin-top:8px">iPhone: tap Share, then Add to Home Screen.</p></div><h2>Safe arrival check-in</h2><div class="card"><label for="cim" style="margin-top:0">I will arrive within</label><select id="cim"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select><p class="sub" id="ciS" style="margin-top:8px"></p><button class="btn" id="ciGo" style="width:100%;margin-top:8px">Start check-in</button></div><h2>Plans</h2>
+ <h2>Help</h2><div class="card"><label for="eng" style="margin-top:0">Map engine</label><select id="eng"><option value="google">Google Maps</option><option value="osm">OpenStreetMap</option></select><p class="sub" id="engNote" style="margin:6px 0 12px"></p><button class="btn alt" id="dg" style="width:100%">Test location, search and maps</button><div id="dgOut" style="margin-top:10px"></div><button class="btn" id="instB" hidden style="width:100%;margin-top:10px">Install ROAMR on this phone</button><p class="sub" style="margin-top:8px">iPhone: tap Share, then Add to Home Screen.</p></div><h2>Safe arrival check-in</h2><div class="card"><label for="cim" style="margin-top:0">I will arrive within</label><select id="cim"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select><p class="sub" id="ciS" style="margin-top:8px"></p><button class="btn" id="ciGo" style="width:100%;margin-top:8px">Start check-in</button></div><h2>Plans</h2>
  <div class="card"><b>Free</b> <span class="tag g">Always includes SOS and safety</span><p class="sub" style="margin-top:4px">Navigation, hydration, alerts, community.</p></div>
  <div class="card"><b>Plus</b> <span class="sub">₹99–149/mo (proposed)</span><p class="sub" style="margin-top:4px">Offline maps, advanced routes, weather, analytics.</p></div>
  <div class="card"><b>Pro</b> <span class="sub">₹199–299/mo (proposed)</span><p class="sub" style="margin-top:4px">Touring, group management.</p></div>
@@ -194,6 +195,21 @@ main{position:relative;z-index:1}main.mm{padding:0;overflow:hidden}
  <button class="btn alt" id="closeSos" style="width:100%">Close</button></div></div>
 </div>
 <script>
+(function(){
+ const run=()=>{const s=document.createElement('script');s.textContent=document.getElementById('app-js').textContent;document.body.appendChild(s)};
+ const lj=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('load '+u));document.head.appendChild(s)});
+ (async()=>{let cfg={};try{cfg=await (await fetch('/api/config')).json()}catch(e){}window.CFG=cfg;window.GM=false;
+  let eng='google';try{eng=localStorage.getItem('engine')||'google'}catch(e){}
+  if(cfg.googleKey&&eng!='osm'){try{
+    window.gm_authFailure=()=>{try{localStorage.setItem('engine','osm')}catch(e){}location.reload()};
+    await new Promise((ok,no)=>{window.__gmok=ok;const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(cfg.googleKey)+'&v=weekly&loading=async&callback=__gmok';s.async=true;s.onerror=()=>no(new Error('Google Maps did not load'));document.head.appendChild(s);setTimeout(()=>no(new Error('Google Maps timed out')),12000)});
+    await Promise.all(['maps','marker','geocoding','routes'].map(l=>google.maps.importLibrary(l)));
+    await lj('/gmaps-shim.js');window.LF=window.L;window.L=window.__GL;window.GM=true
+   }catch(e){window.GM=false;window.GMERR=e.message}}
+  run()})();
+})();
+</script>
+<script type="text/plain" id="app-js">
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const ic={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',explore:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',rides:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M9 9H7"/>',community:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 .5 3 2.5 3 6"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const names=['home','explore','rides','community','profile'];
@@ -223,8 +239,8 @@ $('#ec').value=st.get('ec','');$('#saveEc').onclick=()=>{const v=$('#ec').value.
 
 // ===== Map provider (swap this object for a production provider later) =====
 const OSM={tiles:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
- async search(q,mode){try{const j=await G('/geo/search?q='+encodeURIComponent(q)+'&mode='+(mode||'full')+(cur?'&lat='+cur[0]+'&lon='+cur[1]:''));if(j.length)return j}catch(e){}return direct(q,mode)},
- async route(p){try{return await G('/geo/route?pts='+p.map(a=>a[0]+','+a[1]).join(';'))}catch(e){return osrmDirect(p)}},
+ async search(q,mode){if(window.GM&&mode!='suggest'){try{const r=await PN.google(q);if(r.length)return r}catch(e){}}try{const j=await G('/geo/search?q='+encodeURIComponent(q)+'&mode='+(mode||'full')+(cur?'&lat='+cur[0]+'&lon='+cur[1]:''));if(j.length)return j}catch(e){}return direct(q,mode)},
+ async route(p){if(window.GM){try{return await gRoute(p)}catch(e){}}try{return await G('/geo/route?pts='+p.map(a=>a[0]+','+a[1]).join(';'))}catch(e){return osrmDirect(p)}},
  async near(k,c){try{return await G('/geo/nearby?cat='+encodeURIComponent(k)+'&lat='+c[0]+'&lng='+c[1])}catch(e){return nearDirect(k,c)}}};
 async function G(p){let r;try{r=await fetch('/api'+p)}catch(e){throw new Error('Cannot reach the ROAMR server.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Service unavailable');return j}
 const J2=async(u,o)=>{const r=await fetch(u,{...o,signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
@@ -267,7 +283,7 @@ function sub(f){subs.add(f);startGps();return f}
 function unsub(f){subs.delete(f);if(!subs.size&&!gps.on){stopGps();gps.state='off';badge()}}
 function setLive(on){gps.on=on;st.set('live',on?'1':'0');if(on)startGps();else if(!subs.size){stopGps();gps.state='off';badge()}else badge()}
 function gerr(er){if(er.code==1){gps.state='denied';gps.on=false;stopGps();toast('Location permission denied. Allow location for this site in your browser settings.')}else gps.state=cur?'lost':'searching';badge()}
-function place(){if(!cur)return;const t=Date.now();if(lp&&gps.place&&hv(lp,cur)<.3)return;if(t-lpT<30000)return;lpT=t;lp=cur;G('/geo/reverse?lat='+cur[0]+'&lng='+cur[1]).then(j=>{gps.place=j.place;$('#loc').textContent='Near '+j.place+'.'}).catch(()=>{})}
+function place(){if(!cur)return;const t=Date.now();if(lp&&gps.place&&hv(lp,cur)<.3)return;if(t-lpT<30000)return;lpT=t;lp=cur;rev(cur).then(j=>{gps.place=j.place;$('#loc').textContent='Near '+j.place+'.'}).catch(()=>{})}
 function onFix(p){const c=p.coords;cur=[c.latitude,c.longitude];gps.pos=cur;gps.last=p;gps.manual=false;gps.acc=c.accuracy;gps.speed=c.speed;gps.hdg=c.heading;gps.ts=Date.now();gps.state='live';
  if(!me){me=L.marker(cur,{icon:L.divIcon({className:'',html:'<div class="me"><i id="meA" class="dot"></i></div>',iconSize:[28,28]}),zIndexOffset:1000}).addTo(map);accC=L.circle(cur,{radius:c.accuracy,color:'#FFB020',weight:1,fillOpacity:.1}).addTo(map)}else{me.setLatLng(cur);accC.setLatLng(cur).setRadius(c.accuracy)}
  const a=$('#meA'),hh=c.heading!=null&&!isNaN(c.heading);if(a){a.className=hh?'':'dot';a.style.transform=hh?'rotate('+c.heading+'deg)':''}
@@ -305,7 +321,7 @@ async function calc(){if(!start||!dest)return toast('Choose a start and a destin
 function showR(){xsSet('half');lyr.clearLayers();const mil=+$('#mil').value,ppl=+$('#ppl').value;
  rts.forEach((r,i)=>{if(i!=sel)L.polyline(r.line,{color:'#A0A6AD',weight:5,opacity:.7}).addTo(lyr).on('click',()=>{sel=i;showR()})});
  const r=rts[sel];L.polyline(r.line,{color:'#FFB020',weight:6}).addTo(lyr);map.fitBounds(L.polyline(r.line).getBounds(),{padding:[30,30]});
- $('#routes').innerHTML=rts.map((x,i)=>'<button class="rt" data-rt="'+i+'" aria-pressed="'+(i==sel)+'" style="margin-bottom:8px"><b>'+(i?'Alternative '+i:'Recommended')+'</b><div class="row sp"><span class="big" style="font-size:22px">'+fm(x.min)+'</span><span>'+Math.round(x.km).toLocaleString('en-IN')+' km</span></div><div class="sub">'+(mil>0&&ppl>0?'Fuel about &#8377;'+Math.round(x.km/mil*ppl).toLocaleString('en-IN')+' at your garage mileage &middot; ':'')+'Car-profile estimate</div></button>').join('');$('#rAct').hidden=false}
+ $('#routes').innerHTML=rts.map((x,i)=>'<button class="rt" data-rt="'+i+'" aria-pressed="'+(i==sel)+'" style="margin-bottom:8px"><b>'+(i?'Alternative '+i:'Recommended')+'</b><div class="row sp"><span class="big" style="font-size:22px">'+fm(x.min)+'</span><span>'+Math.round(x.km).toLocaleString('en-IN')+' km</span></div><div class="sub">'+(mil>0&&ppl>0?'Fuel about &#8377;'+Math.round(x.km/mil*ppl).toLocaleString('en-IN')+' at your garage mileage &middot; ':'')+(x.src||'Car-profile estimate')+'</div></button>').join('');$('#rAct').hidden=false}
 $('#go').onclick=calc;
 $('#saveR').onclick=()=>{const r=rts[sel];hist.unshift({a:start,b:dest,v:vias,km:r.km,min:r.min,t:Date.now(),pf:$$('#prefs .chip[aria-pressed=true]').map(x=>x.textContent)});hist=hist.slice(0,10);sj('hist',hist);drawHist();toast('Route saved')};
 $('#shareR').onclick=async()=>{const t='ROAMR route: '+short(start.n)+' to '+short(dest.n),u='https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route='+start.ll.join(',')+'%3B'+dest.ll.join(',');try{if(navigator.share)await navigator.share({title:'ROAMR route',text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);toast('Link copied (start and destination only)')}}catch(e){toast('Sharing was cancelled or is not available')}};
@@ -314,7 +330,7 @@ function drawHist(){$('#hist2').innerHTML=hist.length?hist.map((h,i)=>'<div clas
 let nav=null,navSub=null,lastRr=0;
 const DW={left:'turn left','slight left':'bear left','sharp left':'turn sharp left',right:'turn right','slight right':'bear right','sharp right':'turn sharp right',straight:'continue straight',uturn:'make a U-turn'};
 const fmd=m=>m<1000?(Math.round(m/10)*10)+' metres':(m/1000).toFixed(1)+' kilometres',cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
-function stepText(x){if(!x)return'';if(x.t=='arrive')return'you have arrived';const nm=x.n?' onto '+x.n:'';if(x.t=='roundabout'||x.t=='rotary')return'at the roundabout take exit '+(x.x||'')+nm;return(DW[x.m]||'continue')+nm}
+function stepText(x){if(!x)return'';if(x.t=='arrive')return'you have arrived';if(x.raw)return x.raw.charAt(0).toLowerCase()+x.raw.slice(1);const nm=x.n?' onto '+x.n:'';if(x.t=='roundabout'||x.t=='rotary')return'at the roundabout take exit '+(x.x||'')+nm;return(DW[x.m]||'continue')+nm}
 function say(t){if(!$('#vc').checked)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';if(typeof crDuck=='function'){crDuck(true);u.onend=u.onerror=()=>{if(Date.now()>=CR.pauseUntil)crDuck(false)}}speechSynthesis.speak(u)}catch(e){}}
 async function lock(on){try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(wl){wl.release();wl=null}}catch(e){}}
 function navStart(){const r=rts[sel];if(!r||!r.steps||!r.steps.length||!dest)return toast('Calculate a route first');
@@ -719,7 +735,7 @@ $('#q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(qt);doSearch(true)}};$('#q
 $('#q').onfocus=()=>{if(RSs.qr&&RSs.qr.length)$('#qr').hidden=false};
 $('#qx').onclick=()=>{$('#q').value='';$('#qr').hidden=true;$('#qx').hidden=true;rsL.clearLayers();qseq++};
 // bottom sheet
-let xh='peek';function xsSet(h){xh=h;$('#xs').className='xs '+h;$('#app').dataset.xs=h}
+let xh='peek';function xsSet(h){xh=h;$('#explore').style.setProperty('--xsh',{peek:'176px',half:'56%',full:'92%'}[h]);$('#xs').className='xs '+h;$('#app').dataset.xs=h}
 {let y0=null;const g=$('#grab');g.addEventListener('pointerdown',e=>{y0=e.clientY;try{g.setPointerCapture(e.pointerId)}catch(x){}});
  g.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;if(Math.abs(d)<10)xsSet(xh=='peek'?'half':xh=='half'?'full':'peek');else xsSet(d<0?(xh=='peek'?'half':'full'):(xh=='full'?'half':'peek'))});
  g.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' ')xsSet(xh=='peek'?'half':xh=='half'?'full':'peek')})}
@@ -729,7 +745,7 @@ $('#bLy').onclick=()=>{const o=['dark','standard','sat'],k=o[(o.indexOf(tk)+1)%3
 $('#zi').onclick=()=>map.zoomIn();$('#zo').onclick=()=>map.zoomOut();$('#nEnd').onclick=()=>navStop();
 const pinHtml=(n,ll)=>'<b>'+esc(n)+'</b><div class="sub">'+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+[['dest','Directions to here'],['start','Start here'],['via','Add stop'],['save','Save'],['me','I am here'],['hz','Report hazard']].map(x=>'<a href="#" onclick="pinAct(\''+x[0]+'\');return false" style="padding:6px 10px;border-radius:14px;background:#2b2f35;color:#FFB020;text-decoration:none;font-size:12px">'+x[1]+'</a>').join('')+'</div>';
 function dropPin(ll){pinL.clearLayers();const p={n:'Dropped pin',ll};window.__pp=p;const m=L.marker(ll).addTo(pinL);m.bindPopup(pinHtml(p.n,ll)).openPopup();
- G('/geo/reverse?lat='+ll[0]+'&lng='+ll[1]).then(j=>{if(window.__pp===p){p.n=j.place;m.setPopupContent(pinHtml(p.n,ll))}}).catch(()=>{})}
+ rev(ll).then(j=>{if(window.__pp===p){p.n=j.place;m.setPopupContent(pinHtml(p.n,ll))}}).catch(()=>{})}
 function setManual(ll){cur=ll;gps.pos=ll;gps.acc=null;gps.speed=null;gps.ts=Date.now();gps.state='manual';gps.manual=true;
  if(!me)me=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"><i class="dot"></i></div>',iconSize:[28,28]}),zIndexOffset:1000}).addTo(map);else me.setLatLng(ll);if(accC)accC.setRadius(0);
  badge();lp=null;lpT=0;place();$('#coord').textContent=ll[0].toFixed(5)+', '+ll[1].toFixed(5);map.closePopup();toast('Location set by hand. Turn on live location for real GPS.')}
@@ -737,7 +753,7 @@ window.pinAct=a=>{const p=window.__pp;if(!p)return;if(a=='me')return setManual(p
  if(a=='start')start=p;else if(a=='dest'){dest=p;if(cur&&!start)start={n:'My location',ll:cur}}else if(a=='via')vias.push(p);else{saved.push(p);sj('saved',saved);drawSaved();toast('Place saved');return}
  drawStops();xsSet('half');map.closePopup();if(a=='dest'&&start&&dest)calc()};
 map.on('contextmenu',e=>dropPin([e.latlng.lat,e.latlng.lng]));
-map.on('click',async e=>{if(!pickA)return;const a=pickA;pickA=null;const ll=[e.latlng.lat,e.latlng.lng];let n='Pinned location';try{n=(await G('/geo/reverse?lat='+ll[0]+'&lng='+ll[1])).place}catch(x){}window.__pp={n,ll};pinAct(a);xsSet('half')});
+map.on('click',async e=>{if(!pickA)return;const a=pickA;pickA=null;const ll=[e.latlng.lat,e.latlng.lng];let n='Pinned location';try{n=(await rev(ll)).place}catch(x){}window.__pp={n,ll};pinAct(a);xsSet('half')});
 document.addEventListener('click',e=>{const k=e.target.closest('[data-pk]');if(k){pickA=k.dataset.pk;xsSet('peek');toast('Tap the map to choose the spot')}});
 // onboarding, install, diagnostics, offline shell
 if(st.get('onb','0')!='1')$('#onb').hidden=false;
@@ -746,7 +762,7 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 async function diag(){const el=$('#dgOut'),rows=[];el.innerHTML='<p class="sub">Testing…</p>';
  const add=(n,ok,d)=>{rows.push('<div class="row sp" style="margin:6px 0;font-size:13px"><span>'+esc(n)+'</span><span class="tag '+(ok?'g':'r')+'">'+(ok?'OK':'Problem')+'</span></div>'+(d?'<div class="sub" style="margin:-2px 0 4px">'+esc(d)+'</div>':''));el.innerHTML=rows.join('')};
- add('Secure page (GPS needs HTTPS)',window.isSecureContext,location.origin);
+ add('Secure page (GPS needs HTTPS)',window.isSecureContext,location.origin);await gdiag(add);
  let perm='unknown';try{perm=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}add('Location permission',perm!='denied',perm=='denied'?'Blocked. Tap the lock icon in the address bar, allow Location, then reload.':perm);
  add('GPS position',!!cur&&!gps.manual,cur?(gps.manual?'Manual location only':'Accuracy about '+Math.round(gps.acc||0)+' m'):'No fix yet. Turn on live location on the Home tab.');
  try{await api('GET','/health');add('ROAMR server',true,'')}catch(e){add('ROAMR server',false,e.message)}
@@ -754,4 +770,22 @@ async function diag(){const el=$('#dgOut'),rows=[];el.innerHTML='<p class="sub">
  for(const [n,u] of [['Browser to Photon search','https://photon.komoot.io/api/?q=Delhi&limit=1'],['Browser to Nominatim','https://nominatim.openstreetmap.org/search?format=json&limit=1&q=Delhi'],['Browser to Open-Meteo places','https://geocoding-api.open-meteo.com/v1/search?name=Delhi&count=1'],['Browser to OSRM routing','https://router.project-osrm.org/route/v1/driving/77.2,28.6;77.3,28.7?overview=false'],['Browser to Overpass places',OVPS[0]+'?data='+encodeURIComponent('[out:json][timeout:5];node(1);out;')]]){const t=Date.now();try{await J2(u);add(n,true,(Date.now()-t)+' ms')}catch(e){add(n,false,e.message)}}
  await new Promise(r=>{const i=new Image(),t=Date.now();i.onload=()=>{add('Map tiles ('+TL[tk].n+')',true,(Date.now()-t)+' ms');r()};i.onerror=()=>{add('Map tiles ('+TL[tk].n+')',false,'The map style did not load');r()};i.src=tk=='sat'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/5/14/22':tk=='standard'?'https://tile.openstreetmap.org/5/22/14.png':'https://a.basemaps.cartocdn.com/dark_all/5/22/14.png'})}
 $('#dg').onclick=diag;
+
+// ===== Google Maps extras (active only when the server has a Google Maps key) =====
+function gRev(ll){return new Promise((ok,no)=>new google.maps.Geocoder().geocode({location:{lat:ll[0],lng:ll[1]}},(r,st)=>{if(st!='OK'||!r||!r.length)return no(new Error(st));const c={};(r[0].address_components||[]).forEach(a=>a.types.forEach(t=>{if(!c[t])c[t]=a.long_name}));ok({place:nm4([c.sublocality_level_1||c.sublocality||c.neighborhood||c.route,c.locality||c.administrative_area_level_2,c.administrative_area_level_1])||r[0].formatted_address})}))}
+async function rev(ll){if(window.GM){try{return await gRev(ll)}catch(e){}}return G('/geo/reverse?lat='+ll[0]+'&lng='+ll[1])}
+PN.google=q=>new Promise((ok,no)=>new google.maps.Geocoder().geocode({address:q,region:'in',componentRestrictions:{country:'IN'}},(r,st)=>st=='OK'?ok(r.map(x=>({n:x.formatted_address,ll:[x.geometry.location.lat(),x.geometry.location.lng()]}))):st=='ZERO_RESULTS'?ok([]):no(new Error('Google geocoder '+st))));
+let gDS=null;
+function gRoute(p){return new Promise((ok,no)=>{gDS=gDS||new google.maps.DirectionsService();const pf=$$('#prefs .chip[aria-pressed=true]').map(x=>x.textContent),ll=a=>({lat:a[0],lng:a[1]});
+ gDS.route({origin:ll(p[0]),destination:ll(p[p.length-1]),waypoints:p.slice(1,-1).map(a=>({location:ll(a),stopover:true})),travelMode:'TWO_WHEELER',provideRouteAlternatives:true,region:'IN',avoidTolls:pf.includes('Avoid tolls'),avoidHighways:pf.includes('Avoid highways')},(r,st)=>{
+  if(st!=='OK'||!r||!r.routes.length)return no(new Error(st));
+  ok(r.routes.map(x=>{let km=0,min=0;const steps=[];x.legs.forEach(l=>{km+=l.distance.value/1000;min+=l.duration.value/60;l.steps.forEach(q=>steps.push({t:q.maneuver||'depart',m:'',n:'',d:q.distance.value,ll:[q.start_location.lat(),q.start_location.lng()],raw:String(q.instructions||'').replace(/<div[^>]*>.*?<\/div>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}))});
+   const e=x.legs[x.legs.length-1].end_location;steps.push({t:'arrive',m:'',n:'',d:0,ll:[e.lat(),e.lng()]});
+   return{km,min,src:'Google two-wheeler route',line:thin(x.overview_path.map(q=>[q.lat(),q.lng()])),steps}}))})})}
+async function gdiag(add){if(window.GM){try{await gRev([28.61,77.21]);add('Google Geocoding API',true,'')}catch(e){add('Google Geocoding API',false,'Enable the Geocoding API for your key ('+e.message+'). Search falls back to OpenStreetMap.')}
+  try{await gRoute([[28.61,77.21],[28.70,77.10]]);add('Google Directions (two-wheeler)',true,'')}catch(e){add('Google Directions (two-wheeler)',false,'Enable the Directions API for your key ('+e.message+'). Routes fall back to OpenStreetMap.')}}
+ else add('Google Maps',false,window.CFG&&window.CFG.googleKey?(window.GMERR||'Switched off, using OpenStreetMap'):'No Google key on the server, using OpenStreetMap')}
+if(window.GM){$('#explore').classList.add('gm');$('#bTr').hidden=false;let tr=null;$('#bTr').onclick=()=>{if(!tr)tr=new google.maps.TrafficLayer();const on=!tr.getMap();tr.setMap(on?map._g:null);$('#bTr').style.outline=on?'2px solid var(--acc)':'';toast(on?'Live traffic on':'Live traffic off')}}
+{const e=$('#eng');if(window.CFG&&window.CFG.googleKey){e.value=window.GM?'google':'osm';e.onchange=()=>{try{localStorage.setItem('engine',e.value)}catch(x){}location.reload()}}else{e.value='osm';e.disabled=true;$('#engNote').textContent='Add a Google Maps key on the server to turn on Google Maps.'}}
+xsSet(xh);
 </script></body></html>

@@ -29,6 +29,14 @@ your location, speed, ride time, facts, tips; all from real data). Set CHAT_API_
 CHAT_API_KEY for open conversation with any OpenAI-compatible provider. Voice input uses the browser speech
 recognition (Chrome sends audio to its speech service); replies use the browser voice.
 
+## Google Maps
+Set `GOOGLE_MAPS_API_KEY` (or paste it at first run). The server hands it to the browser, so it is never in the files or git.
+Because a browser key is visible in network traffic, restrict it in Google Cloud: Application restriction = HTTP referrers (your site and
+localhost), API restriction = Maps JavaScript API, Geocoding API, Directions API. Turn on billing and set a budget alert. With a key, ROAMR
+uses Google map tiles and styles, live traffic, Google search and place names, and two-wheeler routes (avoid tolls/highways supported).
+If the key is wrong, restricted, or billing is off, the app switches itself to OpenStreetMap. Profile > Map engine switches by hand, and
+Profile > Test location, search and maps shows which Google API is not enabled. Nearby places still come from OpenStreetMap.
+
 ## AI Co-Rider (OpenAI Realtime voice)
 Two-way voice over WebRTC with `gpt-realtime-2.1` (configurable). The browser never sees your permanent key:
 the server calls `POST /v1/realtime/client_secrets` and hands the browser a short-lived token, which the browser

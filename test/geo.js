@@ -48,6 +48,7 @@ mock.listen(0,async()=>{const M='http://127.0.0.1:'+mock.address().port;let A,N;
   r=await post(N.base,'/chat',{messages:[{role:'user',content:'hello'}]});a.equal(r.j.source,'none');a.equal(r.j.reply,null);
   for(let i=0;i<19;i++)await post(N.base,'/chat',{messages:[{role:'user',content:'x'}]});
   a.equal((await post(N.base,'/chat',{messages:[{role:'user',content:'x'}]})).s,429,'chat rate limit');
-  const h=await fetch(N.base+'/');a.match(h.headers.get('content-security-policy'),/connect-src 'self' https:\/\/api\.openai\.com/);
+  r=await get(N.base,'/config');a.equal(r.j.googleKey,null);const GK='AIza'+'y'.repeat(35),Gs=await start({GOOGLE_MAPS_API_KEY:GK});r=await get(Gs.base,'/config');a.equal(r.j.googleKey,GK);Gs.kill();
+  const h=await fetch(N.base+'/');a.match(h.headers.get('content-security-policy'),/connect-src 'self' https:\/\/api\.openai\.com/);a.match(h.headers.get('content-security-policy'),/script-src[^;]*maps\.googleapis\.com/);
   console.log('GEO + CHAT TESTS PASSED')
  }catch(e){console.error('FAIL',e.message,(e.stack||'').split('\n')[1]);process.exitCode=1}finally{A&&A.kill();N&&N.kill();mock.close()}});

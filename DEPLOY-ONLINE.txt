@@ -5,7 +5,7 @@ ROAMR online (a real https link that works on your phone) - about 10 minutes, fr
    select EVERYTHING inside it (including render.yaml) and drag it into the browser. Click Commit changes.
 3. Go to render.com, sign up with your GitHub account.
 4. Click New > Blueprint, pick your roamr repository, click Apply.
-5. When it asks for OPENAI_API_KEY paste your NEW key there (Render keeps it secret on the server). Click Apply/Deploy.
+5. When it asks for OPENAI_API_KEY and GOOGLE_MAPS_API_KEY paste your NEW keys there (Render keeps them on the server). Then in Google Cloud restrict the Google key to your Render link (HTTP referrers). Click Apply/Deploy.
 6. In a few minutes Render shows a link like https://roamr-xxxx.onrender.com . Open it on your phone. That is your app.
 
 Good to know about the free plan:

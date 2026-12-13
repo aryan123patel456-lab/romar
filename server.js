@@ -5,6 +5,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),
 const {DatabaseSync}=require('node:sqlite');
 const PORT=process.env.PORT===undefined?3000:+process.env.PORT,DATA=process.env.DATA_DIR||path.join(__dirname,'data'),PUB=path.join(__dirname,'public');
 fs.mkdirSync(DATA,{recursive:true});
+const gf=path.join(DATA,'.google_key');if(!process.env.GOOGLE_MAPS_API_KEY){try{process.env.GOOGLE_MAPS_API_KEY=fs.readFileSync(gf,'utf8').trim()}catch{}}
 const kf=path.join(DATA,'.openai_key');if(!process.env.OPENAI_API_KEY&&!process.argv.includes('--set-key')){try{process.env.OPENAI_API_KEY=fs.readFileSync(kf,'utf8').trim()}catch{}}
 let SECRET=process.env.JWT_SECRET;const sf=path.join(DATA,'.secret');
 if(!SECRET){try{SECRET=fs.readFileSync(sf,'utf8')}catch{SECRET=crypto.randomBytes(32).toString('hex');fs.writeFileSync(sf,SECRET,{mode:0o600})}}
@@ -197,9 +198,10 @@ route('POST','/api/corider/session',async c=>{
   if(r.status===401)E(502,'OpenAI rejected the server API key. Check OPENAI_API_KEY.');if(r.status===429)E(429,'OpenAI reports the quota or rate limit was reached. Check billing and limits on platform.openai.com.');
   E(502,'OpenAI could not start the session: '+redact(j.error&&j.error.message||'HTTP '+r.status))}
  const j=await r.json().catch(()=>({}));if(!j.value)E(502,'OpenAI returned no session token.');return{value:j.value,expires_at:j.expires_at||null,model:RT_MODEL}});
+route('GET','/api/config',()=>({googleKey:process.env.GOOGLE_MAPS_API_KEY||null}),0);
 route('GET','/api/health',()=>({ok:true}),0);
 // --- http ---
-const CSP="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://cdnjs.cloudflare.com; connect-src 'self' https://api.openai.com https://photon.komoot.io https://nominatim.openstreetmap.org https://geocoding-api.open-meteo.com https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee; frame-ancestors 'none'";
+const CSP="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://cdnjs.cloudflare.com https://maps.gstatic.com https://*.googleapis.com https://*.ggpht.com blob:; connect-src 'self' https://api.openai.com https://photon.komoot.io https://nominatim.openstreetmap.org https://geocoding-api.open-meteo.com https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee https://maps.googleapis.com; worker-src 'self' blob:; frame-ancestors 'none'";
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 const body=req=>new Promise((ok,no)=>{let n=0;const b=[];req.on('data',d=>{n+=d.length;if(n>3e5){no({s:413,m:'Request too large'});req.destroy()}else b.push(d)});req.on('end',()=>{try{ok(b.length?JSON.parse(Buffer.concat(b)):{})}catch{no({s:400,m:'Invalid JSON'})}});req.on('error',no)});
 const server=http.createServer(async(req,res)=>{
@@ -219,11 +221,14 @@ const server=http.createServer(async(req,res)=>{
   send(200,await hit[2](c)??{ok:true});
  }catch(e){if(e&&e.s)send(e.s,{error:e.m});else{console.error(e);send(500,{error:'Server error'})}}
 });
-function askKey(){const rl=require('node:readline').createInterface({input:process.stdin,output:process.stdout,terminal:true});let hide=false;const w=rl._writeToOutput;rl._writeToOutput=t=>{if(!hide)w.call(rl,t);else if(/[\r\n]/.test(t))rl.output.write('\r\n')};
- return new Promise(ok=>{rl.question('\nPaste your OpenAI API key and press Enter (typing stays hidden).\nPress Enter to skip: ',a=>{rl.close();ok(a.trim())});hide=true})}
+function askKey(msg){const rl=require('node:readline').createInterface({input:process.stdin,output:process.stdout,terminal:true});let hide=false;const w=rl._writeToOutput;rl._writeToOutput=t=>{if(!hide)w.call(rl,t);else if(/[\r\n]/.test(t))rl.output.write('\r\n')};
+ return new Promise(ok=>{rl.question(msg||'\nPaste your OpenAI API key and press Enter (typing stays hidden).\nPress Enter to skip: ',a=>{rl.close();ok(a.trim())});hide=true})}
 server.listen(PORT,async()=>{const url='http://localhost:'+server.address().port;console.log('ROAMR is running at '+url);
  if(process.stdin.isTTY&&(!process.env.OPENAI_API_KEY||process.argv.includes('--set-key'))){const k=await askKey();
   if(/^sk-[\w-]{20,}$/.test(k)){process.env.OPENAI_API_KEY=k;fs.writeFileSync(kf,k,{mode:0o600});console.log('Key saved on this computer only. The AI Co-Rider is ready.')}
   else console.log(k?'That does not look like an OpenAI key, so it was skipped. Close this window and start again to retry.':'Skipped. The AI Co-Rider stays off until you add a key. Everything else works.')}
+ if(process.stdin.isTTY&&(!process.env.GOOGLE_MAPS_API_KEY||process.argv.includes('--set-key'))){const k=await askKey('\nPaste your Google Maps API key and press Enter (typing stays hidden).\nPress Enter to skip and use OpenStreetMap maps: ');
+  if(/^AIza[\w-]{30,}$/.test(k)){process.env.GOOGLE_MAPS_API_KEY=k;fs.writeFileSync(gf,k,{mode:0o600});console.log('Google Maps key saved on this computer only. Reload the page to use Google Maps.')}
+  else console.log(k?'That does not look like a Google Maps key, so it was skipped.':'Skipped. ROAMR uses OpenStreetMap maps.')}
  if(process.stdin.isTTY&&!process.env.ROAMR_NO_OPEN){try{require('node:child_process').exec((process.platform==='win32'?'start ""':process.platform==='darwin'?'open':'xdg-open')+' '+url)}catch{}}
  if(process.stdin.isTTY)console.log('\nROAMR is open in your browser. Keep this window open while you use it. Close it to stop.')});
