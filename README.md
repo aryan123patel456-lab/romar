@@ -11,6 +11,12 @@ Browsers only allow GPS on HTTPS or localhost. Open http://localhost:3000 on the
 server behind HTTPS (any host, or a free tunnel such as `cloudflared tunnel --url http://localhost:3000`).
 Over plain http on a LAN IP, live GPS will be blocked and the app will say "GPS needs HTTPS".
 
+## If search or location does not work
+Open the app, go to Profile, tap "Test location, search and maps". It checks HTTPS, location permission, GPS, your server and every
+map service (from the server and from your browser) and shows exactly which one fails. Search tries the server first (Photon, then
+Nominatim, then Open-Meteo), then your own browser directly, then a built-in list of about 140 major cities and tourist towns.
+Long-press the map to drop a pin, set your location by hand, or get directions. The map style button switches Dark, Standard and Satellite.
+
 ## Map data (why nearby places now work more reliably)
 The browser no longer calls Nominatim, OSRM or Overpass directly. Your server does, with a User-Agent,
 caching, a 1 request/second queue for Nominatim, Overpass mirror fallback and an automatically widening

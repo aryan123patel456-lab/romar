@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=4322
 srv=subprocess.Popen(['node','server.js'],cwd=ROOT,env={**os.environ,'PORT':str(PORT),'DATA_DIR':tempfile.mkdtemp()},stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1.5)
 LSTUB="""const O=()=>new Proxy(function(){},{get:(t,k)=>k==='getZoom'?()=>10:k==='getCenter'?()=>({lat:22.5,lng:79}):t[k]!==undefined?t[k]:()=>O(),apply:()=>O()});
-window.L={map:()=>O(),tileLayer:()=>O(),marker:()=>O(),circleMarker:()=>O(),circle:()=>O(),polyline:()=>O(),layerGroup:()=>O(),divIcon:()=>({}),latLngBounds:()=>O(),control:{zoom:()=>O()},DomEvent:{disableClickPropagation(){}}};"""
+window.L={map:()=>O(),tileLayer:()=>O(),marker:()=>O(),circleMarker:()=>O(),circle:()=>O(),polyline:()=>O(),layerGroup:()=>O(),divIcon:()=>({}),latLngBounds:()=>O(),control:new Proxy({},{get:()=>()=>O()}),DomEvent:{disableClickPropagation(){}}};"""
 INIT="""(()=>{window.__sent=[];window.__pcs=[];const track={enabled:true,readyState:'live',stop(){this.readyState='ended'},kind:'audio'};window.__track=track;
 const stream={getAudioTracks:()=>[track],getTracks:()=>[track]};window.__gumFail=null;
 navigator.mediaDevices.getUserMedia=async c=>{window.__gum=c;if(window.__gumFail){const e=new Error('x');e.name=window.__gumFail;throw e}track.readyState='live';return stream};
@@ -28,11 +28,11 @@ def check(n,c):(ok if c else errs).append(n if c else 'FAIL: '+n)
 def sent(pg,pred):return [m for m in pg.evaluate('window.__sent') if pred(m)]
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':800},geolocation={'latitude':22.45,'longitude':87.32,'accuracy':15},permissions=['geolocation','microphone'],bypass_csp=True)
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':800},geolocation={'latitude':22.45,'longitude':87.32,'accuracy':15},permissions=['geolocation','microphone'],bypass_csp=True,service_workers='block')
     ctx.route('**/leaflet.min.js',lambda r:r.fulfill(status=200,content_type='text/javascript',body=LSTUB))
     ctx.route(re.compile(r'.*(leaflet\.min\.css|fonts\.g|tile\.openstreetmap).*'),lambda r:r.abort())
     ctx.route('https://api.openai.com/v1/realtime/calls',lambda r:(calls_req.append({'auth':r.request.headers.get('authorization'),'ct':r.request.headers.get('content-type'),'body':r.request.post_data}),r.fulfill(status=200,content_type='application/sdp',body='v=0 answer')))
-    ctx.add_init_script(INIT)
+    ctx.add_init_script("localStorage.setItem('onb','1')");ctx.add_init_script(INIT)
     pg=ctx.new_page();pg.route('**/api/**',api)
     pg.on('pageerror',lambda e:errs.append('PAGEERROR: '+str(e)))
     pg.on('console',lambda m:m.type=='error' and not re.search('Failed to load|ERR_|net::',m.text) and errs.append('CONSOLE: '+m.text))

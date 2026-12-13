@@ -115,9 +115,20 @@ const getJ=async(url,o={})=>{const r=await fetch(url,{method:o.method,body:o.bod
 const hvm=(a,b)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(b[0]-a[0])/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(r(b[1]-a[1])/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
 const thin=l=>{if(l.length<3)return l;const o=[l[0]];let t=l[0];for(let i=1;i<l.length-1;i++)if(hvm(t,l[i])>30){o.push(l[i]);t=l[i]}o.push(l[l.length-1]);return o};
 const geoLim=c=>{if(!limit('geo'+c.ip,90))E(429,'Too many map requests. Wait a moment.')};
-route('GET','/api/geo/search',async c=>{geoLim(c);const s=str(c.q.get('q'),100);if(s.length<2)E(400,'Type at least 2 characters');
- try{return await cached('s:'+s.toLowerCase(),36e5,async()=>(await nomWait(()=>getJ(NOM+'/search?format=jsonv2&countrycodes=in&limit=6&q='+encodeURIComponent(s)))).map(x=>({n:x.display_name,ll:[+x.lat,+x.lon]})))}
- catch(e){E(502,'Place search is unavailable. The public Nominatim service may be busy, so try again shortly.')}},0);
+const PH=(process.env.PHOTON_URL||'https://photon.komoot.io').replace(/\/$/,''),OM=(process.env.OPEN_METEO_GEO_URL||'https://geocoding-api.open-meteo.com').replace(/\/$/,'');
+const SP={
+ async photon(q,c){const j=await getJ(PH+'/api/?limit=8&lang=en&bbox=68,6,98,38&q='+encodeURIComponent(q)+(c?'&lat='+c[0]+'&lon='+c[1]:''),{timeout:8000});return(j.features||[]).filter(f=>f.geometry&&((f.properties||{}).countrycode||'IN')==='IN').map(f=>{const p=f.properties||{};return{n:[p.name||p.street,p.district||p.city,p.state,'India'].filter((x,i,r)=>x&&r.indexOf(x)===i).join(', '),ll:[f.geometry.coordinates[1],f.geometry.coordinates[0]]}})},
+ nominatim:q=>nomWait(()=>getJ(NOM+'/search?format=jsonv2&countrycodes=in&limit=6&q='+encodeURIComponent(q))).then(j=>j.map(x=>({n:x.display_name,ll:[+x.lat,+x.lon]}))),
+ async meteo(q){const j=await getJ(OM+'/v1/search?count=8&language=en&format=json&countryCode=IN&name='+encodeURIComponent(q),{timeout:8000});return(j.results||[]).map(x=>({n:[x.name,x.admin2,x.admin1,'India'].filter((y,i,r)=>y&&r.indexOf(y)===i).join(', '),ll:[x.latitude,x.longitude]}))}};
+route('GET','/api/geo/search',async c=>{geoLim(c);const s=str(c.q.get('q'),100),mode=c.q.get('mode')==='suggest'?'suggest':'full';if(s.length<2)E(400,'Type at least 2 characters');
+ const lat=+c.q.get('lat'),lng=+c.q.get('lon'),bias=lat>=6&&lat<=38&&lng>=68&&lng<=98?[lat,lng]:null;
+ return await cached('s:'+mode+':'+s.toLowerCase()+(bias?':'+bias[0].toFixed(1)+','+bias[1].toFixed(1):''),36e5,async()=>{let ok=false;
+  for(const k of mode==='suggest'?['photon','meteo']:['photon','nominatim','meteo']){try{const r=await SP[k](s,bias);ok=true;if(r.length)return r}catch(e){}}
+  if(!ok)E(502,'Place search is unavailable. Every map search service failed; they may be busy or blocked.');return[]})},0);
+const probe=async(name,f)=>{const t=Date.now();try{await f();return{name,ok:true,ms:Date.now()-t}}catch(e){return{name,ok:false,ms:Date.now()-t,detail:String(e.message||e).slice(0,120)}}};
+route('GET','/api/geo/diagnose',async c=>{if(!limit('dg'+c.ip,6))E(429,'Wait a minute before running diagnostics again.');
+ return await Promise.all([probe('Photon search',()=>SP.photon('Delhi')),probe('Open-Meteo places',()=>SP.meteo('Delhi')),probe('Nominatim search',()=>getJ(NOM+'/search?format=json&limit=1&q=Delhi',{timeout:8000})),probe('OSRM routing',()=>getJ(OSRM+'/route/v1/driving/77.2,28.6;77.3,28.7?overview=false',{timeout:8000})),
+  ...OVP.map((u,i)=>probe('Overpass mirror '+(i+1),()=>getJ(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent('[out:json][timeout:5];node(1);out;'),timeout:8000})))])},0);
 route('GET','/api/geo/reverse',async c=>{geoLim(c);const lat=num(c.q.get('lat'),6,38,'lat'),lng=num(c.q.get('lng'),68,98,'lng');
  try{return await cached('r:'+lat.toFixed(3)+','+lng.toFixed(3),36e5,async()=>{const j=await nomWait(()=>getJ(NOM+'/reverse?format=jsonv2&zoom=14&lat='+lat+'&lon='+lng)),a=j.address||{};
   return{place:[a.suburb||a.village||a.hamlet||a.neighbourhood,a.city||a.town||a.county,a.state].filter((x,i,r)=>x&&r.indexOf(x)===i).join(', ')||'an unnamed area'}})}
@@ -188,8 +199,8 @@ route('POST','/api/corider/session',async c=>{
  const j=await r.json().catch(()=>({}));if(!j.value)E(502,'OpenAI returned no session token.');return{value:j.value,expires_at:j.expires_at||null,model:RT_MODEL}});
 route('GET','/api/health',()=>({ok:true}),0);
 // --- http ---
-const CSP="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://cdnjs.cloudflare.com; connect-src 'self' https://api.openai.com; frame-ancestors 'none'";
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
+const CSP="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://cdnjs.cloudflare.com; connect-src 'self' https://api.openai.com https://photon.komoot.io https://nominatim.openstreetmap.org https://geocoding-api.open-meteo.com https://router.project-osrm.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee; frame-ancestors 'none'";
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.json':'application/json','.webmanifest':'application/manifest+json'};
 const body=req=>new Promise((ok,no)=>{let n=0;const b=[];req.on('data',d=>{n+=d.length;if(n>3e5){no({s:413,m:'Request too large'});req.destroy()}else b.push(d)});req.on('end',()=>{try{ok(b.length?JSON.parse(Buffer.concat(b)):{})}catch{no({s:400,m:'Invalid JSON'})}});req.on('error',no)});
 const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://x'),ip=(process.env.TRUST_PROXY&&String(req.headers['x-forwarded-for']||'').split(',')[0].trim())||req.socket.remoteAddress;

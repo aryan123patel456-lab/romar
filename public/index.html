@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>ROAMR</title><meta name="theme-color" content="#16181B">
+<html lang="en"><head><meta charset="utf-8"><title>ROAMR</title><meta name="theme-color" content="#16181B"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -67,6 +67,26 @@ html[data-theme=light] nav{background:#fff}
 .orb i:nth-child(2){animation-delay:.12s}.orb i:nth-child(3){animation-delay:.24s}.orb i:nth-child(4){animation-delay:.36s}.orb i:nth-child(5){animation-delay:.48s}
 @keyframes eq{0%,100%{height:14px}50%{height:54px}}
 @media (prefers-reduced-motion:reduce){.orb i{animation:none!important}}
+main{position:relative;z-index:1}main.mm{padding:0;overflow:hidden}
+#explore.on{display:block;height:100%;position:relative;animation:none}
+#explore #map{position:absolute;inset:0;height:100%;min-height:0;margin:0;border:0;border-radius:0}
+#explore #map.fs{position:fixed}
+.sbar{position:absolute;top:10px;left:10px;right:10px;z-index:900;display:flex;gap:6px;align-items:center;background:var(--card);border-radius:16px;padding:6px;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.sbar input{border:0;background:transparent;min-height:44px}.sbar .btn{min-height:44px;padding:0 14px}.sbar .x{background:none;color:var(--tx2);width:36px;font-size:16px;min-height:44px}
+.sres{position:absolute;top:66px;left:10px;right:10px;max-height:58%;overflow-y:auto;z-index:900;background:var(--bg);border-radius:16px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}.sres[hidden]{display:none}
+#explore .mc{top:72px}#explore .nb{top:10px}#explore .spd{bottom:auto;top:72px}
+.xs{position:absolute;left:0;right:0;bottom:0;z-index:800;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.4);display:flex;flex-direction:column;transition:height .25s}
+.xs.peek{height:176px}.xs.half{height:56%}.xs.full{height:92%}
+.grab{padding:10px 0 8px;display:flex;justify-content:center;touch-action:none;cursor:grab;min-height:0}.grab i{width:42px;height:5px;border-radius:3px;background:#4a5058}
+.xin{overflow-y:auto;padding:0 16px 20px;flex:1}.xs .card{background:#2b2f35}#svc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#svc .chip{flex:none}
+#explore .leaflet-bottom{bottom:180px;transition:bottom .25s}#explore.navm .leaflet-bottom{bottom:0}
+#nEnd{display:none;position:absolute;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:900;background:#EB5757;color:#fff;min-height:48px;padding:0 24px;border-radius:24px;font-weight:700}
+#explore.navm #nEnd{display:block}#explore.navm .sbar,#explore.navm .sres,#explore.navm .xs,#explore.navm #bFs{display:none}#explore.navm .spd{top:auto;bottom:14px}
+#explore.fsm .sbar,#explore.fsm .xs,#explore.fsm .sres{display:none}
+#chatFab{z-index:1100}#app[data-nav="1"] #chatFab{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+#app[data-scr=explore][data-xs=half] #chatFab{bottom:calc(56% + 66px)}#app[data-scr=explore][data-xs=full] #chatFab{display:none}#app[data-nav="1"][data-scr=explore] #chatFab{display:block;bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+.onb{position:absolute;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:28px;text-align:center}.onb[hidden]{display:none}
+.onb ul{list-style:none;padding:0;margin:18px 0;text-align:left;color:var(--tx2);font-size:14px;line-height:1.9}.onb li:before{content:"\2713  ";color:var(--acc);font-weight:700}
 </style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script></head><body>
 <div id="app">
 <main>
@@ -88,22 +108,28 @@ html[data-theme=light] nav{background:#fff}
 </section>
 
 <section class="screen" id="explore">
-<div class="row sp"><h1>Explore</h1><span><span class="tag" id="gpsT">GPS off</span> <span class="tag g" id="net">OpenStreetMap</span></span></div>
-<div class="row" style="margin:12px 0"><input id="q" placeholder="Search a city, town or place in India" aria-label="Search places"><button class="btn" id="qb">Search</button></div>
-<div class="res" id="qr"></div>
-<div id="map"><div class="mc"><button id="bLoc" aria-label="My location">&#9678;</button><button id="bRec" aria-label="Recenter">&#10530;</button><button id="bFs" aria-label="Fullscreen">&#9974;</button></div><div class="nb" id="nb" hidden></div><div class="spd" id="spd" hidden><b class="big" id="spdV">&ndash;</b> <span class="sub">km/h</span> <span class="sub" id="hdg"></span></div></div>
-<div class="card"><div id="stops"></div>
-<div class="row" style="margin-top:10px"><button class="btn alt" id="useLoc">My location as start</button><button class="btn alt" id="clr">Clear</button></div>
+<div id="map"><div class="mc"><button id="bLoc" aria-label="My location">&#9678;</button><button id="bRec" aria-label="Recenter">&#10530;</button><button id="bLy" aria-label="Map style">&#9638;</button><button id="bFs" aria-label="Fullscreen">&#9974;</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button></div>
+<div class="nb" id="nb" hidden></div><div class="spd" id="spd" hidden><b class="big" id="spdV">&ndash;</b> <span class="sub">km/h</span> <span class="sub" id="hdg"></span></div></div>
+<div class="sbar"><input id="q" placeholder="Search any city, town, village or place" aria-label="Search places" autocomplete="off" enterkeyhint="search"><button class="x" id="qx" hidden aria-label="Clear search">&#10005;</button><button class="btn" id="qb">Search</button></div>
+<div class="sres" id="qr" hidden></div>
+<button id="nEnd">End</button>
+<div class="xs peek" id="xs"><div class="grab" id="grab" role="button" aria-label="Expand or collapse panel" tabindex="0"><i></i></div><div class="xin">
+<div class="row sp"><span><span class="tag" id="gpsT">GPS off</span> <span class="tag g" id="net">OpenStreetMap</span></span><span class="sub" id="coord"></span></div>
+<div class="chips" id="svc" style="margin-top:10px"></div><div class="res" id="svcR"></div>
+<div class="card" style="margin-top:12px"><div id="stops"></div>
+<div class="chips" style="margin-top:6px"><button class="chip" data-pk="start">Pick start on map</button><button class="chip" data-pk="dest">Pick destination on map</button><button class="chip" data-pk="me">Set my location on map</button></div>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="useLoc">My GPS as start</button><button class="btn alt" id="clr">Clear</button></div>
 <h2 style="margin:14px 0 8px">Route preferences</h2><div class="chips" id="prefs"></div>
 <p class="sub" style="margin-top:8px">Public OSRM returns ordinary car-profile routes, not motorcycle-specific ones. Preferences are saved with the trip but do not change the route yet.</p>
 <button class="btn" id="go" style="width:100%;margin-top:12px">Calculate route</button></div>
 <div id="routes"></div>
 <div class="row" id="rAct" hidden style="margin-bottom:10px"><button class="btn" id="startNav">Start navigation</button><button class="btn alt" id="saveR">Save</button><button class="btn alt" id="shareR">Share</button></div>
-<label class="row" style="margin:0 0 10px;color:var(--tx2);font-size:13px"><input type="checkbox" id="vc" checked style="width:auto;min-height:0">Voice guidance</label><button class="btn alt" id="hzB" style="width:100%">Report a road hazard</button>
-<h2>Nearby services</h2><div class="chips" id="svc"></div><div class="res" id="svcR"></div>
+<label class="row" style="margin:0 0 10px;color:var(--tx2);font-size:13px"><input type="checkbox" id="vc" checked style="width:auto;min-height:0">Voice guidance</label>
+<button class="btn alt" id="hzB" style="width:100%">Report a road hazard</button>
 <h2>Saved places</h2><div class="res" id="saved"></div>
 <h2>Route history</h2><div class="res" id="hist2"></div>
-</section>
+<p class="sub" style="margin-top:14px">Long-press the map to drop a pin. Map data &copy; OpenStreetMap contributors.</p>
+</div></div></section>
 
 <section class="screen" id="rides">
  <h1>Rides</h1>
@@ -124,13 +150,18 @@ html[data-theme=light] nav{background:#fff}
  <div class="card" id="acct"></div>
  <h2>Settings</h2><div class="card"><label for="nm" style="margin-top:0">Display name</label><input id="nm" maxlength="30"><label for="city">Home city</label><input id="city" maxlength="40"><button class="btn alt" id="th" style="width:100%;margin-top:14px"></button><button class="btn alt" id="del" style="width:100%;margin-top:8px;color:var(--red)">Delete my account and data</button></div><h2>Emergency contacts</h2>
  <div class="card"><label style="margin-top:0" for="ec">Trusted contact phone</label><div class="row"><input id="ec" type="tel" placeholder="+91"><button class="btn" id="saveEc">Save</button></div><p class="sub" id="ecMsg" style="margin-top:8px"></p></div>
- <h2>Safe arrival check-in</h2><div class="card"><label for="cim" style="margin-top:0">I will arrive within</label><select id="cim"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select><p class="sub" id="ciS" style="margin-top:8px"></p><button class="btn" id="ciGo" style="width:100%;margin-top:8px">Start check-in</button></div><h2>Plans</h2>
+ <h2>Help</h2><div class="card"><button class="btn alt" id="dg" style="width:100%">Test location, search and maps</button><div id="dgOut" style="margin-top:10px"></div><button class="btn" id="instB" hidden style="width:100%;margin-top:10px">Install ROAMR on this phone</button><p class="sub" style="margin-top:8px">iPhone: tap Share, then Add to Home Screen.</p></div><h2>Safe arrival check-in</h2><div class="card"><label for="cim" style="margin-top:0">I will arrive within</label><select id="cim"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option></select><p class="sub" id="ciS" style="margin-top:8px"></p><button class="btn" id="ciGo" style="width:100%;margin-top:8px">Start check-in</button></div><h2>Plans</h2>
  <div class="card"><b>Free</b> <span class="tag g">Always includes SOS and safety</span><p class="sub" style="margin-top:4px">Navigation, hydration, alerts, community.</p></div>
  <div class="card"><b>Plus</b> <span class="sub">₹99–149/mo (proposed)</span><p class="sub" style="margin-top:4px">Offline maps, advanced routes, weather, analytics.</p></div>
  <div class="card"><b>Pro</b> <span class="sub">₹199–299/mo (proposed)</span><p class="sub" style="margin-top:4px">Touring, group management.</p></div>
 </section>
 </main>
 
+<div class="onb" id="onb" hidden><div style="max-width:340px"><svg width="84" height="84" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#212428"/><circle cx="256" cy="256" r="150" fill="none" stroke="#FFB020" stroke-width="26"/><path d="M256 116 L336 360 L256 316 L176 360 Z" fill="#FFB020"/></svg>
+<h1 style="margin-top:12px;font-size:30px">ROAMR</h1><p class="sub">Every Road. Every Ride. One India.</p>
+<ul><li>Real maps and search for every city and town</li><li>Turn-by-turn navigation with voice</li><li>Petrol pumps, mechanics and hospitals near you</li><li>AI Co-Rider voice companion for long rides</li></ul>
+<button class="btn" id="obGo" style="width:100%">Allow location and start</button><button class="btn alt" id="obSkip" style="width:100%;margin-top:8px">Not now</button>
+<p class="sub" id="obMsg" style="margin-top:10px">Your browser will ask for location access. You can also set your location by tapping the map.</p></div></div>
 <nav role="tablist" id="tabs"></nav>
 
 <div class="sheet" id="crSheet"><div style="display:flex;flex-direction:column;max-height:94%">
@@ -167,7 +198,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const ic={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',explore:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',rides:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-8h5l3 8M9 9H7"/>',community:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 .5 3 2.5 3 6"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
 const names=['home','explore','rides','community','profile'];
 $('#tabs').innerHTML=names.map(n=>`<button role="tab" data-t="${n}" aria-selected="${n=='home'}"><svg viewBox="0 0 24 24">${ic[n]}</svg>${n[0].toUpperCase()+n.slice(1)}</button>`).join('');
-function go(n){$$('.screen').forEach(s=>s.classList.toggle('on',s.id==n));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==n));$('main').scrollTop=0;if(n=='explore')setTimeout(()=>map.invalidateSize(),60);if(n=='community')drawP()}
+function go(n){$$('.screen').forEach(s=>s.classList.toggle('on',s.id==n));$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==n));$('main').scrollTop=0;if(n=='explore')setTimeout(()=>map.invalidateSize(),60);if(n=='community')drawP();$('main').classList.toggle('mm',n=='explore');$('#app').dataset.scr=n}
 $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
 // storage (guarded)
@@ -192,11 +223,32 @@ $('#ec').value=st.get('ec','');$('#saveEc').onclick=()=>{const v=$('#ec').value.
 
 // ===== Map provider (swap this object for a production provider later) =====
 const OSM={tiles:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
- search:q=>G('/geo/search?q='+encodeURIComponent(q)),route:p=>G('/geo/route?pts='+p.map(a=>a[0]+','+a[1]).join(';')),near:(k,c)=>G('/geo/nearby?cat='+encodeURIComponent(k)+'&lat='+c[0]+'&lng='+c[1])};
-async function G(p){let r;try{r=await fetch('/api'+p)}catch(e){throw new Error('Cannot reach the ROAMR server. Start it with: node server.js')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Service unavailable');return j}
-const map=L.map('map',{zoomControl:false}).setView([22.5,79],5);L.tileLayer(OSM.tiles,{maxZoom:19,attribution:OSM.attr}).addTo(map);
-L.control.zoom({position:'bottomright'}).addTo(map);$$('.mc,.spd,.nb').forEach(e=>L.DomEvent.disableClickPropagation(e));
-const lyr=L.layerGroup().addTo(map),pl=L.layerGroup().addTo(map),sv=L.layerGroup().addTo(map),hzL=L.layerGroup().addTo(map),sr=L.layerGroup().addTo(map);
+ async search(q,mode){try{const j=await G('/geo/search?q='+encodeURIComponent(q)+'&mode='+(mode||'full')+(cur?'&lat='+cur[0]+'&lon='+cur[1]:''));if(j.length)return j}catch(e){}return direct(q,mode)},
+ async route(p){try{return await G('/geo/route?pts='+p.map(a=>a[0]+','+a[1]).join(';'))}catch(e){return osrmDirect(p)}},
+ async near(k,c){try{return await G('/geo/nearby?cat='+encodeURIComponent(k)+'&lat='+c[0]+'&lng='+c[1])}catch(e){return nearDirect(k,c)}}};
+async function G(p){let r;try{r=await fetch('/api'+p)}catch(e){throw new Error('Cannot reach the ROAMR server.')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Service unavailable');return j}
+const J2=async(u,o)=>{const r=await fetch(u,{...o,signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+const nm4=a=>a.filter((x,i,r)=>x&&r.indexOf(x)==i).join(', ');
+const PN={photon:async(q,c)=>(await J2('https://photon.komoot.io/api/?limit=8&lang=en&bbox=68,6,98,38&q='+encodeURIComponent(q)+(c?'&lat='+c[0]+'&lon='+c[1]:''))).features.filter(f=>f.geometry&&((f.properties||{}).countrycode||'IN')=='IN').map(f=>{const p=f.properties||{};return{n:nm4([p.name||p.street,p.district||p.city,p.state,'India']),ll:[f.geometry.coordinates[1],f.geometry.coordinates[0]]}}),
+ nominatim:async q=>(await J2('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=6&q='+encodeURIComponent(q))).map(x=>({n:x.display_name,ll:[+x.lat,+x.lon]})),
+ meteo:async q=>((await J2('https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&countryCode=IN&name='+encodeURIComponent(q))).results||[]).map(x=>({n:nm4([x.name,x.admin2,x.admin1,'India']),ll:[x.latitude,x.longitude]}))};
+async function direct(q,mode){let ok=false;for(const k of mode=='suggest'?['photon','meteo']:['photon','nominatim','meteo']){try{const r=await PN[k](q,cur);ok=true;if(r.length)return r}catch(e){}}if(!ok)throw new Error('Place search is unavailable. No search service answered.');return[]}
+const thin=l=>{if(l.length<3)return l;const o=[l[0]];let t=l[0];for(let i=1;i<l.length-1;i++)if(hv(t,l[i])>.03){o.push(l[i]);t=l[i]}o.push(l[l.length-1]);return o};
+async function osrmDirect(p){let j;try{j=await J2('https://router.project-osrm.org/route/v1/driving/'+p.map(a=>a[1]+','+a[0]).join(';')+'?overview=full&geometries=geojson&alternatives=true&steps=true')}catch(e){throw new Error('Routing is unavailable. The public OSRM server did not answer.')}
+ if(j.code!='Ok')throw new Error('No road route found between these points.');return j.routes.map(x=>({km:x.distance/1000,min:x.duration/60,line:thin(x.geometry.coordinates.map(a=>[a[1],a[0]])),steps:x.legs.flatMap(l=>l.steps).map(s=>({t:s.maneuver.type,m:s.maneuver.modifier||'',n:s.name||'',d:s.distance,x:s.maneuver.exit,ll:[s.maneuver.location[1],s.maneuver.location[0]]}))}))}
+const OVPS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+const CATQ={'Petrol pumps':['amenity','fuel'],'EV charging':['amenity','charging_station'],'Mechanics':['shop','motorcycle_repair|motorcycle|car_repair'],'Tyre shops':['shop','tyres'],'Hospitals':['amenity','hospital'],'Pharmacies':['amenity','pharmacy'],'Police':['amenity','police'],'Food':['amenity','restaurant|fast_food'],'Cafes':['amenity','cafe'],'Hotels':['tourism','hotel|motel'],'Homestays':['tourism','guest_house|hostel'],'ATMs':['amenity','atm'],'Parking':['amenity','parking'],'Rest stops':['highway','rest_area|services']};
+async function nearDirect(k,c){const [a,b]=CATQ[k],dense=['Food','Cafes','Parking','ATMs','Pharmacies'].includes(k);let els=[],rad=0;
+ for(const r of dense?[1500,5000,15000]:[3000,10000,30000]){rad=r;let got=null;for(const u of OVPS){try{got=(await J2(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent('[out:json][timeout:20];nwr["'+a+'"~"^('+b+')$"](around:'+r+','+c[0]+','+c[1]+');out center tags 100;')})).elements;break}catch(e){}}
+  if(got===null)throw new Error('Nearby search is unavailable. The public Overpass servers did not answer.');els=got;if(els.length>=3)break}
+ return{items:els.map(e=>{const t=e.tags||{},ll=[e.lat??(e.center&&e.center.lat),e.lon??(e.center&&e.center.lon)];return{n:t.name||t.brand||t.operator||'Unnamed',ll,d:Math.round(hv(c,ll)*1000),info:[t.brand&&t.brand!==t.name?t.brand:'',t.opening_hours?'Hours: '+t.opening_hours:''].filter(Boolean).join(' · ')}}).filter(x=>x.ll[0]!=null).sort((x,y)=>x.d-y.d).slice(0,15),radiusKm:rad/1000,source:'OpenStreetMap'}}
+const map=L.map('map',{zoomControl:false}).setView([22.5,79],5);
+const TL={dark:{u:'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',o:{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'},n:'Dark map'},standard:{u:OSM.tiles,o:{maxZoom:19,attribution:OSM.attr},n:'Standard map'},sat:{u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',o:{maxZoom:19,attribution:'Tiles &copy; Esri, Maxar, Earthstar Geographics'},n:'Satellite'}};
+let tk=st.get('tiles','dark'),tl=null,terr=0;
+function setTiles(k){if(!TL[k])k='dark';tk=k;st.set('tiles',k);if(tl)map.removeLayer(tl);tl=L.tileLayer(TL[k].u,TL[k].o).addTo(map);terr=0;tl.on('tileerror',()=>{if(++terr==6&&k!='standard'){toast('That map style is not loading. Switching to the standard map.');setTiles('standard')}})}
+setTiles(tk);
+L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);$$('.mc,.spd,.nb').forEach(e=>L.DomEvent.disableClickPropagation(e));
+const lyr=L.layerGroup().addTo(map),pl=L.layerGroup().addTo(map),sv=L.layerGroup().addTo(map),hzL=L.layerGroup().addTo(map),sr=L.layerGroup().addTo(map),rsL=L.layerGroup().addTo(map),pinL=L.layerGroup().addTo(map);
 let me=null,cur=null,start=null,dest=null,vias=[],rts=[],sel=0,lastQ=0;
 const J=(k,d)=>{try{return JSON.parse(st.get(k,''))||d}catch(e){return d}},sj=(k,v)=>st.set(k,JSON.stringify(v));
 let saved=J('saved',[]),hist=J('hist',[]),hzs=J('hz',[]),rides=J('rides',[]);
@@ -206,7 +258,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 // GPS
 const gps={pos:null,acc:null,speed:null,hdg:null,ts:0,state:'off',w:null,on:false,place:''},subs=new Set();
 let follow=false,wl=null,accC=null,lp=null,lpT=0;
-function badge(){const s=gps.state,a=Math.round(gps.acc||0);const [t,c]=s=='live'?(a<=30?['GPS live ±'+a+' m','tag g']:a<=100?['GPS weak ±'+a+' m','tag']:['GPS poor ±'+a+' m','tag r']):s=='searching'?['Finding GPS…','tag']:s=='denied'?['GPS blocked','tag r']:s=='lost'?['GPS signal lost','tag r']:s=='insecure'?['GPS needs HTTPS','tag r']:['GPS off','tag'];
+function badge(){const s=gps.state,a=Math.round(gps.acc||0);const [t,c]=s=='live'?(a<=30?['GPS live ±'+a+' m','tag g']:a<=100?['GPS weak ±'+a+' m','tag']:['GPS poor ±'+a+' m','tag r']):s=='searching'?['Finding GPS…','tag']:s=='denied'?['GPS blocked','tag r']:s=='lost'?['GPS signal lost','tag r']:s=='insecure'?['GPS needs HTTPS','tag r']:s=='manual'?['Manual location','tag']:['GPS off','tag'];
  ['#gpsT','#gpsT2'].forEach(i=>{const e=$(i);if(e){e.textContent=t;e.className=c}});const b=$('#liveB');if(b)b.textContent=gps.on?'Turn off live location':'Turn on live location'}
 function startGps(){if(gps.w!=null)return;if(!navigator.geolocation||!window.isSecureContext){gps.state=navigator.geolocation?'insecure':'off';badge();toast(navigator.geolocation?'Live GPS needs HTTPS or localhost. See the README.':'This browser has no GPS support');return}
  gps.state='searching';badge();gps.w=navigator.geolocation.watchPosition(onFix,gerr,{enableHighAccuracy:true,maximumAge:2000,timeout:25000})}
@@ -216,19 +268,19 @@ function unsub(f){subs.delete(f);if(!subs.size&&!gps.on){stopGps();gps.state='of
 function setLive(on){gps.on=on;st.set('live',on?'1':'0');if(on)startGps();else if(!subs.size){stopGps();gps.state='off';badge()}else badge()}
 function gerr(er){if(er.code==1){gps.state='denied';gps.on=false;stopGps();toast('Location permission denied. Allow location for this site in your browser settings.')}else gps.state=cur?'lost':'searching';badge()}
 function place(){if(!cur)return;const t=Date.now();if(lp&&gps.place&&hv(lp,cur)<.3)return;if(t-lpT<30000)return;lpT=t;lp=cur;G('/geo/reverse?lat='+cur[0]+'&lng='+cur[1]).then(j=>{gps.place=j.place;$('#loc').textContent='Near '+j.place+'.'}).catch(()=>{})}
-function onFix(p){const c=p.coords;cur=[c.latitude,c.longitude];gps.pos=cur;gps.last=p;gps.acc=c.accuracy;gps.speed=c.speed;gps.hdg=c.heading;gps.ts=Date.now();gps.state='live';
+function onFix(p){const c=p.coords;cur=[c.latitude,c.longitude];gps.pos=cur;gps.last=p;gps.manual=false;gps.acc=c.accuracy;gps.speed=c.speed;gps.hdg=c.heading;gps.ts=Date.now();gps.state='live';
  if(!me){me=L.marker(cur,{icon:L.divIcon({className:'',html:'<div class="me"><i id="meA" class="dot"></i></div>',iconSize:[28,28]}),zIndexOffset:1000}).addTo(map);accC=L.circle(cur,{radius:c.accuracy,color:'#FFB020',weight:1,fillOpacity:.1}).addTo(map)}else{me.setLatLng(cur);accC.setLatLng(cur).setRadius(c.accuracy)}
  const a=$('#meA'),hh=c.heading!=null&&!isNaN(c.heading);if(a){a.className=hh?'':'dot';a.style.transform=hh?'rotate('+c.heading+'deg)':''}
  if(follow)map.setView(cur,Math.max(map.getZoom(),nav?17:15));
  $('#spd').hidden=false;$('#spdV').textContent=c.speed==null?'–':Math.round(c.speed*3.6);$('#hdg').textContent=hh?Math.round(c.heading)+'°':'';
- badge();place();subs.forEach(f=>{try{f(p)}catch(e){console.error(e)}})}
+ badge();place();$('#coord').textContent=cur[0].toFixed(5)+', '+cur[1].toFixed(5);subs.forEach(f=>{try{f(p)}catch(e){console.error(e)}})}
 function getPos(cb,ecb){if(cur&&Date.now()-gps.ts<20000)return cb();if(!navigator.geolocation||!window.isSecureContext){toast(navigator.geolocation?'Live GPS needs HTTPS or localhost. See the README.':'This browser has no GPS support');return ecb&&ecb()}
  toast('Finding your location…');navigator.geolocation.getCurrentPosition(p=>{onFix(p);cb()},er=>{gerr(er);toast(er.code==1?'Location permission denied. Allow it in browser settings.':'Could not get your location yet.');ecb&&ecb()},{enableHighAccuracy:true,timeout:15000})}
 setInterval(()=>{if(gps.state=='live'&&Date.now()-gps.ts>20000){gps.state='lost';badge()}},5000);
 $('#bLoc').onclick=()=>{if(follow){follow=false;$('#bLoc').style.outline='';return toast('Follow mode off')}setLive(true);getPos(()=>{follow=true;$('#bLoc').style.outline='2px solid var(--acc)';map.flyTo(cur,Math.max(map.getZoom(),15));toast('Following your location')})};
 map.on('dragstart',()=>{follow=false;$('#bLoc').style.outline=''});
 $('#bRec').onclick=()=>{if(rts[sel])map.fitBounds(L.polyline(rts[sel].line).getBounds(),{padding:[30,30]});else if(cur)map.flyTo(cur,14);else map.fitBounds([[8,68],[35,97]])};
-$('#bFs').onclick=()=>{$('#map').classList.toggle('fs');setTimeout(()=>map.invalidateSize(),50)};
+$('#bFs').onclick=()=>{$('#map').classList.toggle('fs');$('#explore').classList.toggle('fsm');setTimeout(()=>map.invalidateSize(),50)};
 $('#useLoc').onclick=()=>getPos(()=>{start={n:'My location',ll:cur};drawStops()});
 // stops
 function drawPins(){pl.clearLayers();[[start,'#27AE60'],[dest,'#EB5757'],...vias.map(v=>[v,'#F2C94C'])].forEach(([p,c])=>p&&L.circleMarker(p.ll,{radius:9,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).addTo(pl).bindPopup(esc(short(p.n))))}
@@ -237,12 +289,9 @@ $('#clr').onclick=()=>{start=dest=null;vias=[];rts=[];lyr.clearLayers();$('#rout
 // results list (search + services)
 const RSs={};
 function renderRes(id,l,empty){RSs[id]=l;$('#'+id).innerHTML=l.length?l.map((r,i)=>'<div class="card" style="margin:0"><div style="font-size:13px">'+esc(short(r.n))+'</div><div class="sub" style="margin:2px 0 8px">'+esc(r.n.split(',').slice(2,5).join(','))+'</div><div class="chips">'+[['start','Start'],['via','Add stop'],['dest','Destination'],['save','Save']].map(x=>'<button class="chip" data-a="'+x[0]+'" data-c="'+id+'" data-i="'+i+'">'+x[1]+'</button>').join('')+'</div></div>').join(''):'<p class="sub">'+empty+'</p>'}
-async function doSearch(){const q=$('#q').value.trim();if(!q)return toast('Type a place to search');if(Date.now()-lastQ<1100)return toast('Please wait a second between searches');lastQ=Date.now();$('#qr').innerHTML='<p class="sub">Searching…</p>';
- try{const l=await OSM.search(q);renderRes('qr',l,'No places found. Try a different spelling.');if(l[0])map.flyTo(l[0].ll,11)}catch(e){$('#qr').innerHTML='<p class="sub" style="color:var(--yellow)">Search is unavailable. The public Nominatim service may be busy or you may be offline. Try again shortly.</p>'}}
-$('#qb').onclick=doSearch;$('#q').onkeydown=e=>{if(e.key=='Enter')doSearch()};
 function drawSaved(){sv.clearLayers();saved.forEach(p=>L.marker(p.ll).addTo(sv).bindPopup(esc(short(p.n))));$('#saved').innerHTML=saved.length?saved.map((p,i)=>'<div class="card" style="margin:0"><div style="font-size:13px;margin-bottom:8px">'+esc(short(p.n))+'</div><div class="chips">'+[['start','Start'],['dest','Destination'],['del','Remove']].map(x=>'<button class="chip" data-sa="'+x[0]+':'+i+'">'+x[1]+'</button>').join('')+'</div></div>').join(''):'<div class="card empty"><b>No saved places</b><p class="sub">Search for a place and tap Save.</p></div>'}
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');if(b){const r=RSs[b.dataset.c][+b.dataset.i],p={n:r.n,ll:r.ll},a=b.dataset.a;if(a=='start')start=p;else if(a=='dest')dest=p;else if(a=='nav'){dest=p;if(cur)start={n:'My location',ll:cur};drawStops();calc();$('#map').scrollIntoView({behavior:'smooth'});return}else if(a=='via')vias.push(p);else{saved.push(p);sj('saved',saved);drawSaved();return toast('Place saved')}drawStops();toast('Added to your route')}
+ const b=e.target.closest('[data-a]');if(b){const r=RSs[b.dataset.c][+b.dataset.i],p={n:r.n,ll:r.ll},a=b.dataset.a;if(a=='start')start=p;else if(a=='dest')dest=p;else if(a=='nav'){dest=p;if(cur)start={n:'My location',ll:cur};drawStops();calc();$('#map').scrollIntoView({behavior:'smooth'});return}else if(a=='via')vias.push(p);else{saved.push(p);sj('saved',saved);drawSaved();return toast('Place saved')}drawStops();toast('Added to your route');if(b.dataset.c=='qr')$('#qr').hidden=true;xsSet('half')}
  const x=e.target.closest('[data-rm]');if(x){const k=x.dataset.rm;if(k=='start')start=null;else if(k=='dest')dest=null;else vias.splice(+k.slice(3),1);drawStops()}
  const s2=e.target.closest('[data-sa]');if(s2){const [a,i]=s2.dataset.sa.split(':'),p=saved[+i];if(a=='start')start=p;else if(a=='dest')dest=p;else{saved.splice(+i,1);sj('saved',saved);drawSaved()}drawStops()}
  const t=e.target.closest('[data-rt]');if(t){sel=+t.dataset.rt;showR()}
@@ -253,7 +302,7 @@ document.addEventListener('click',e=>{
 async function calc(){if(!start||!dest)return toast('Choose a start and a destination first');
  $('#routes').innerHTML='<div class="card"><p class="sub">Calculating road route…</p><div class="bar"><i style="width:60%"></i></div></div>';
  try{rts=await OSM.route([start.ll,...vias.map(v=>v.ll),dest.ll]);sel=0;showR()}catch(e){rts=[];lyr.clearLayers();$('#rAct').hidden=true;$('#routes').innerHTML='<div class="card"><b style="color:var(--yellow)">Routing unavailable</b><p class="sub" style="margin-top:4px">The public OSRM demo server did not return a route. It may be busy, offline, or unable to connect these points. Check your connection and try again.</p></div>'}}
-function showR(){lyr.clearLayers();const mil=+$('#mil').value,ppl=+$('#ppl').value;
+function showR(){xsSet('half');lyr.clearLayers();const mil=+$('#mil').value,ppl=+$('#ppl').value;
  rts.forEach((r,i)=>{if(i!=sel)L.polyline(r.line,{color:'#A0A6AD',weight:5,opacity:.7}).addTo(lyr).on('click',()=>{sel=i;showR()})});
  const r=rts[sel];L.polyline(r.line,{color:'#FFB020',weight:6}).addTo(lyr);map.fitBounds(L.polyline(r.line).getBounds(),{padding:[30,30]});
  $('#routes').innerHTML=rts.map((x,i)=>'<button class="rt" data-rt="'+i+'" aria-pressed="'+(i==sel)+'" style="margin-bottom:8px"><b>'+(i?'Alternative '+i:'Recommended')+'</b><div class="row sp"><span class="big" style="font-size:22px">'+fm(x.min)+'</span><span>'+Math.round(x.km).toLocaleString('en-IN')+' km</span></div><div class="sub">'+(mil>0&&ppl>0?'Fuel about &#8377;'+Math.round(x.km/mil*ppl).toLocaleString('en-IN')+' at your garage mileage &middot; ':'')+'Car-profile estimate</div></button>').join('');$('#rAct').hidden=false}
@@ -269,9 +318,9 @@ function stepText(x){if(!x)return'';if(x.t=='arrive')return'you have arrived';co
 function say(t){if(!$('#vc').checked)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';if(typeof crDuck=='function'){crDuck(true);u.onend=u.onerror=()=>{if(Date.now()>=CR.pauseUntil)crDuck(false)}}speechSynthesis.speak(u)}catch(e){}}
 async function lock(on){try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(wl){wl.release();wl=null}}catch(e){}}
 function navStart(){const r=rts[sel];if(!r||!r.steps||!r.steps.length||!dest)return toast('Calculate a route first');
- setLive(true);nav={r,i:0,said:{},off:0,t0:Date.now(),rem:r.km*1000};follow=true;$('#bLoc').style.outline='2px solid var(--acc)';$('#startNav').textContent='Stop navigation';$('#nb').hidden=false;$('#nb').innerHTML='<b>Waiting for GPS…</b>';lock(true);
+ setLive(true);nav={r,i:0,said:{},off:0,t0:Date.now(),rem:r.km*1000};follow=true;$('#bLoc').style.outline='2px solid var(--acc)';$('#startNav').textContent='Stop navigation';$('#nb').hidden=false;$('#nb').innerHTML='<b>Waiting for GPS…</b>';lock(true);$('#explore').classList.add('navm');$('#app').dataset.nav='1';
  navSub=sub(navTick);if(gps.last&&Date.now()-gps.ts<15000)navTick(gps.last);if(cur)map.flyTo(cur,17);say('Navigation started. '+Math.round(r.km)+' kilometres, about '+fm(r.min))}
-function navStop(){if(navSub)unsub(navSub);navSub=null;nav=null;$('#nb').hidden=true;$('#startNav').textContent='Start navigation';lock(false)}
+function navStop(){if(navSub)unsub(navSub);navSub=null;nav=null;$('#nb').hidden=true;$('#startNav').textContent='Start navigation';lock(false);$('#explore').classList.remove('navm');$('#app').dataset.nav=''}
 function navTick(p){if(!nav)return;const c=[p.coords.latitude,p.coords.longitude],S=nav.r.steps;let up=S[nav.i+1];
  while(up&&up.t!='arrive'&&nav.i<S.length-2&&hv(c,up.ll)*1000<30){nav.i++;up=S[nav.i+1]}
  if(!up||(up.t=='arrive'&&hv(c,up.ll)*1000<40)){say('You have arrived');toast('You have arrived');navStop();return}
@@ -292,7 +341,7 @@ async function loadSvc(k,quiet){$$('#svc .chip').forEach(x=>x.setAttribute('aria
  if(!cur)await new Promise(r=>{setLive(true);getPos(r,r)});
  const c=cur||[map.getCenter().lat,map.getCenter().lng];
  $('#svcR').innerHTML='<p class="sub">Searching OpenStreetMap near '+(cur?'your GPS position':'the map centre (GPS is not available)')+'…</p>';
- try{const j=await OSM.near(k,c);sr.clearLayers();j.items.forEach(x=>L.circleMarker(x.ll,{radius:7,color:'#27AE60',fillOpacity:.8}).addTo(sr).bindPopup(esc(x.n)));RSs.svcR=j.items;
+ try{const j=await OSM.near(k,c);sr.clearLayers();j.items.forEach(x=>L.circleMarker(x.ll,{radius:7,color:'#27AE60',fillOpacity:.8}).addTo(sr).bindPopup(esc(x.n)));RSs.svcR=j.items;if(!quiet)xsSet('half');
   $('#svcR').innerHTML=j.items.length?'<p class="sub">Nearest '+k.toLowerCase()+' within '+j.radiusKm+' km, from OpenStreetMap. Hours and details appear only where volunteers added them.</p>'+j.items.map((x,i)=>'<div class="card" style="margin:0"><div class="row sp"><b style="font-size:14px">'+esc(x.n)+'</b><span class="tag">'+(x.d<1000?x.d+' m':(x.d/1000).toFixed(1)+' km')+'</span></div>'+(x.info?'<div class="sub" style="margin-top:2px">'+esc(x.info)+'</div>':'')+'<div class="chips" style="margin-top:8px"><button class="chip" data-a="nav" data-c="svcR" data-i="'+i+'" style="color:var(--acc)">Navigate</button><button class="chip" data-a="via" data-c="svcR" data-i="'+i+'">Add stop</button><button class="chip" data-a="save" data-c="svcR" data-i="'+i+'">Save</button></div></div>').join(''):'<p class="sub">No '+k.toLowerCase()+' found within '+j.radiusKm+' km in OpenStreetMap. Coverage is thinner in rural areas; try another category or move closer to a town.</p>';
   const pts=j.items.slice(0,8).map(x=>x.ll);if(cur)pts.push(cur);if(pts.length&&!quiet){follow=false;$('#bLoc').style.outline='';map.fitBounds(L.latLngBounds(pts),{padding:[30,30],maxZoom:15})}return j.items}
  catch(e){$('#svcR').innerHTML='<p class="sub" style="color:var(--yellow)">'+esc(e.message)+'</p>';return null}}
@@ -345,8 +394,8 @@ async function loadHz(){try{const c=map.getCenter();sh=await api('GET','/hazards
 function drawSh(){shL.clearLayers();sh.forEach(h=>L.circleMarker([h.lat,h.lng],{radius:9,color:'#fff',weight:2,fillColor:h.severity=='High'?'#EB5757':'#F2C94C',fillOpacity:1}).addTo(shL).bindPopup('<b>'+esc(h.type)+'</b><br>Severity: '+h.severity+'<br>Reported '+new Date(h.created).toLocaleString('en-IN')+'<br>Expires '+new Date(h.expires).toLocaleString('en-IN')+(h.note?'<br>'+esc(h.note):'')+'<br><i>'+SL[h.status]+' ('+h.confirms+' confirms)</i>'+(tok?'<br><a href="#" onclick="cfh('+h.id+');return false">Confirm it is still there</a>':'')))}
 window.cfh=async id=>{try{await api('POST','/hazards/'+id+'/confirm');toast('Thanks, confirmed');loadHz()}catch(e){toast(e.message)}};
 let ht;map.on('moveend',()=>{clearTimeout(ht);if(map.getZoom()>=7)ht=setTimeout(loadHz,1200)});
-$('#hzOk').onclick=async()=>{const c=map.getCenter(),ll=cur||[c.lat,c.lng],b={type:$('#hzT').value,severity:$('#hzS').value,note:$('#hzN').value,lat:ll[0],lng:ll[1]};
- try{if(tok){await api('POST','/hazards',b);loadHz();toast('Reported. It shows as unverified until riders confirm it.')}else{hzs.push({t:b.type,s:b.severity,n:b.note,ll,at:Date.now()});sj('hz',hzs);drawHz();toast('Saved on this device only. Sign in to share reports.')}$('#hzN').value='';$('#hzSheet').classList.remove('on')}catch(e){toast(e.message)}};
+$('#hzOk').onclick=async()=>{const c=map.getCenter(),ll=window.__hzAt||cur||[c.lat,c.lng],b={type:$('#hzT').value,severity:$('#hzS').value,note:$('#hzN').value,lat:ll[0],lng:ll[1]};
+ try{if(tok){await api('POST','/hazards',b);loadHz();toast('Reported. It shows as unverified until riders confirm it.')}else{hzs.push({t:b.type,s:b.severity,n:b.note,ll,at:Date.now()});sj('hz',hzs);drawHz();toast('Saved on this device only. Sign in to share reports.')}window.__hzAt=null;$('#hzN').value='';$('#hzSheet').classList.remove('on')}catch(e){toast(e.message)}};
 // ===== Group rides =====
 const gw={};
 async function drawG(){if(!tok){$('#gl').innerHTML='<div class="card empty"><b>Sign in to ride together</b><p class="sub">Create an account in Profile.</p></div>';grpL.clearLayers();return}
@@ -527,4 +576,182 @@ $('#crClose').onclick=()=>{$('#crSheet').classList.remove('on');$('#chatFab').st
 $('#crText').onclick=()=>{$('#crSheet').classList.remove('on');$('#chatSheet').classList.add('on');if(!chat.length)bub('a','Hi, I am your text companion. For voice, close this and open the AI Co-Rider.')};
 {const b=document.createElement('button');b.className='chip';b.textContent='AI Co-Rider';b.style.color='var(--acc)';b.onclick=crOpen;$('#qn').prepend(b)}
 crUI();setS('idle');crRender();
+
+// ===== Map-first explore: search, pins, manual location, sheet, onboarding, diagnostics =====
+const GZ=`Delhi|New Delhi,Dilli|Delhi|28.61|77.21
+Mumbai|Bombay|Maharashtra|19.08|72.88
+Kolkata|Calcutta|West Bengal|22.57|88.36
+Chennai|Madras|Tamil Nadu|13.08|80.27
+Bengaluru|Bangalore|Karnataka|12.97|77.59
+Hyderabad||Telangana|17.39|78.49
+Ahmedabad||Gujarat|23.02|72.57
+Pune|Poona|Maharashtra|18.52|73.86
+Jaipur||Rajasthan|26.91|75.79
+Lucknow||Uttar Pradesh|26.85|80.95
+Kanpur||Uttar Pradesh|26.45|80.35
+Nagpur||Maharashtra|21.15|79.09
+Indore||Madhya Pradesh|22.72|75.86
+Bhopal||Madhya Pradesh|23.26|77.41
+Patna||Bihar|25.59|85.14
+Vadodara|Baroda|Gujarat|22.31|73.18
+Surat||Gujarat|21.17|72.83
+Visakhapatnam|Vizag|Andhra Pradesh|17.69|83.22
+Vijayawada||Andhra Pradesh|16.51|80.65
+Tirupati||Andhra Pradesh|13.63|79.42
+Coimbatore||Tamil Nadu|11.02|76.96
+Madurai||Tamil Nadu|9.92|78.12
+Tiruchirappalli|Trichy|Tamil Nadu|10.79|78.70
+Kochi|Cochin,Ernakulam|Kerala|9.93|76.27
+Thiruvananthapuram|Trivandrum|Kerala|8.52|76.94
+Kozhikode|Calicut|Kerala|11.26|75.78
+Munnar||Kerala|10.09|77.06
+Alappuzha|Alleppey|Kerala|9.49|76.34
+Kanyakumari||Tamil Nadu|8.08|77.54
+Rameswaram||Tamil Nadu|9.29|79.31
+Ooty|Udhagamandalam|Tamil Nadu|11.41|76.70
+Kodaikanal||Tamil Nadu|10.24|77.49
+Puducherry|Pondicherry|Puducherry|11.93|79.83
+Mysuru|Mysore|Karnataka|12.30|76.64
+Mangaluru|Mangalore|Karnataka|12.91|74.86
+Hampi||Karnataka|15.34|76.46
+Madikeri|Coorg,Kodagu|Karnataka|12.42|75.74
+Belagavi|Belgaum|Karnataka|15.85|74.50
+Panaji|Panjim,Goa|Goa|15.50|73.83
+Margao|Madgaon|Goa|15.27|73.96
+Nashik||Maharashtra|20.00|73.79
+Aurangabad||Maharashtra|19.88|75.34
+Kolhapur||Maharashtra|16.70|74.24
+Lonavala||Maharashtra|18.75|73.41
+Mahabaleshwar||Maharashtra|17.92|73.66
+Thane||Maharashtra|19.22|72.98
+Rajkot||Gujarat|22.30|70.80
+Bhuj||Gujarat|23.25|69.67
+Dwarka||Gujarat|22.24|68.97
+Gandhinagar||Gujarat|23.22|72.65
+Jodhpur||Rajasthan|26.24|73.02
+Udaipur||Rajasthan|24.59|73.71
+Jaisalmer||Rajasthan|26.92|70.91
+Bikaner||Rajasthan|28.02|73.31
+Ajmer||Rajasthan|26.45|74.64
+Pushkar||Rajasthan|26.49|74.55
+Kota||Rajasthan|25.18|75.84
+Mount Abu||Rajasthan|24.59|72.71
+Chandigarh||Chandigarh|30.73|76.78
+Amritsar||Punjab|31.63|74.87
+Ludhiana||Punjab|30.90|75.86
+Dehradun||Uttarakhand|30.32|78.03
+Haridwar||Uttarakhand|29.95|78.16
+Rishikesh||Uttarakhand|30.09|78.27
+Mussoorie||Uttarakhand|30.46|78.07
+Nainital||Uttarakhand|29.38|79.46
+Shimla||Himachal Pradesh|31.10|77.17
+Manali||Himachal Pradesh|32.24|77.19
+Dharamshala||Himachal Pradesh|32.22|76.32
+Kullu||Himachal Pradesh|31.96|77.11
+Srinagar||Jammu and Kashmir|34.08|74.80
+Jammu||Jammu and Kashmir|32.73|74.87
+Leh||Ladakh|34.15|77.58
+Varanasi|Banaras,Benares|Uttar Pradesh|25.32|82.97
+Prayagraj|Allahabad|Uttar Pradesh|25.44|81.85
+Agra||Uttar Pradesh|27.18|78.02
+Mathura||Uttar Pradesh|27.49|77.67
+Gorakhpur||Uttar Pradesh|26.76|83.37
+Noida||Uttar Pradesh|28.54|77.39
+Ghaziabad||Uttar Pradesh|28.67|77.45
+Meerut||Uttar Pradesh|28.98|77.71
+Gurugram|Gurgaon|Haryana|28.46|77.03
+Faridabad||Haryana|28.41|77.31
+Gwalior||Madhya Pradesh|26.22|78.18
+Jabalpur||Madhya Pradesh|23.18|79.99
+Ujjain||Madhya Pradesh|23.18|75.78
+Khajuraho||Madhya Pradesh|24.85|79.93
+Raipur||Chhattisgarh|21.25|81.63
+Ranchi||Jharkhand|23.34|85.31
+Jamshedpur||Jharkhand|22.80|86.20
+Dhanbad||Jharkhand|23.80|86.43
+Bhubaneswar||Odisha|20.30|85.82
+Cuttack||Odisha|20.46|85.88
+Puri||Odisha|19.81|85.83
+Gaya||Bihar|24.80|85.00
+Bodh Gaya||Bihar|24.70|84.99
+Guwahati||Assam|26.14|91.74
+Dibrugarh||Assam|27.47|94.91
+Jorhat||Assam|26.75|94.20
+Silchar||Assam|24.83|92.78
+Kaziranga||Assam|26.58|93.17
+Shillong||Meghalaya|25.58|91.88
+Imphal||Manipur|24.82|93.94
+Aizawl||Mizoram|23.73|92.72
+Kohima||Nagaland|25.67|94.11
+Itanagar||Arunachal Pradesh|27.08|93.61
+Tawang||Arunachal Pradesh|27.59|91.86
+Gangtok||Sikkim|27.33|88.61
+Agartala||Tripura|23.83|91.28
+Darjeeling||West Bengal|27.04|88.26
+Siliguri||West Bengal|26.73|88.40
+Kalimpong||West Bengal|27.07|88.47
+Howrah||West Bengal|22.59|88.26
+Kharagpur||West Bengal|22.35|87.32
+Medinipur|Midnapore|West Bengal|22.42|87.32
+Digha||West Bengal|21.63|87.55
+Durgapur||West Bengal|23.55|87.32
+Asansol||West Bengal|23.68|86.97
+Haldia||West Bengal|22.07|88.07
+Bankura||West Bengal|23.23|87.07
+Malda||West Bengal|25.01|88.14
+Koch Bihar|Cooch Behar,Coochbehar|West Bengal|26.32|89.45
+Jalpaiguri||West Bengal|26.52|88.73
+Bardhaman|Burdwan|West Bengal|23.24|87.86
+Port Blair||Andaman and Nicobar Islands|11.62|92.73`.split('\n').map(l=>{const [n,al,s,a,b]=l.split('|');return{n,s,k:(n+','+al).toLowerCase().split(',').filter(Boolean),ll:[+a,+b]}});
+function gzFind(q){q=q.toLowerCase().trim();if(q.length<2)return[];return GZ.filter(g=>g.k.some(x=>x.startsWith(q))).slice(0,6).map(g=>({n:g.n+', '+g.s+', Approximate offline position, India',ll:g.ll}))}
+let qt=null,qseq=0,pickA=null;
+function showRes(l,empty,fit){RSs.qr=l;renderRes('qr',l,empty);$('#qr').hidden=false;$('#qx').hidden=false;rsL.clearLayers();
+ l.forEach(x=>L.circleMarker(x.ll,{radius:7,color:'#FFB020',fillOpacity:.9}).addTo(rsL).bindPopup(esc(short(x.n))));
+ if(fit&&l.length>1)map.fitBounds(L.latLngBounds(l.map(x=>x.ll)),{padding:[60,60],maxZoom:12});else if(fit&&l[0])map.flyTo(l[0].ll,13)}
+async function doSearch(explicit){const q=$('#q').value.trim();$('#qx').hidden=!q;if(q.length<2){$('#qr').hidden=true;return}
+ const seq=++qseq,g=gzFind(q);if(g.length&&!explicit)showRes(g,'',false);
+ if(explicit){if(Date.now()-lastQ<900)return;lastQ=Date.now()}
+ try{const l=await OSM.search(q,explicit?'full':'suggest');if(seq!=qseq)return;
+  if(l.length)showRes(l,'',explicit);else if(g.length){showRes(g,'',explicit);if(explicit)toast('Online search found nothing, showing the offline list.')}else{$('#qr').hidden=false;RSs.qr=[];$('#qr').innerHTML='<p class="sub" style="padding:10px">No places found for &ldquo;'+esc(q)+'&rdquo;. Check the spelling or try the nearest big town.</p>'}}
+ catch(e){if(seq!=qseq)return;if(g.length){showRes(g,'',explicit);if(explicit)toast('Online search is unavailable. Showing the offline list.')}else{$('#qr').hidden=false;$('#qr').innerHTML='<p class="sub" style="color:var(--yellow);padding:10px">'+esc(e.message)+' <a href="#" onclick="go(\'profile\');$(\'#dg\').click();return false" style="color:var(--acc)">Run diagnostics</a></p>'}}}
+$('#q').oninput=()=>{clearTimeout(qt);const v=$('#q').value;$('#qx').hidden=!v;const g=gzFind(v);if(g.length)showRes(g,'',false);else if(v.trim().length<2)$('#qr').hidden=true;qt=setTimeout(()=>doSearch(false),350)};
+$('#q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(qt);doSearch(true)}};$('#qb').onclick=()=>{clearTimeout(qt);doSearch(true)};
+$('#q').onfocus=()=>{if(RSs.qr&&RSs.qr.length)$('#qr').hidden=false};
+$('#qx').onclick=()=>{$('#q').value='';$('#qr').hidden=true;$('#qx').hidden=true;rsL.clearLayers();qseq++};
+// bottom sheet
+let xh='peek';function xsSet(h){xh=h;$('#xs').className='xs '+h;$('#app').dataset.xs=h}
+{let y0=null;const g=$('#grab');g.addEventListener('pointerdown',e=>{y0=e.clientY;try{g.setPointerCapture(e.pointerId)}catch(x){}});
+ g.addEventListener('pointerup',e=>{if(y0==null)return;const d=e.clientY-y0;y0=null;if(Math.abs(d)<10)xsSet(xh=='peek'?'half':xh=='half'?'full':'peek');else xsSet(d<0?(xh=='peek'?'half':'full'):(xh=='full'?'half':'peek'))});
+ g.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' ')xsSet(xh=='peek'?'half':xh=='half'?'full':'peek')})}
+xsSet('peek');
+// map style, zoom, pins, manual location
+$('#bLy').onclick=()=>{const o=['dark','standard','sat'],k=o[(o.indexOf(tk)+1)%3];setTiles(k);toast(TL[k].n)};
+$('#zi').onclick=()=>map.zoomIn();$('#zo').onclick=()=>map.zoomOut();$('#nEnd').onclick=()=>navStop();
+const pinHtml=(n,ll)=>'<b>'+esc(n)+'</b><div class="sub">'+ll[0].toFixed(5)+', '+ll[1].toFixed(5)+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+[['dest','Directions to here'],['start','Start here'],['via','Add stop'],['save','Save'],['me','I am here'],['hz','Report hazard']].map(x=>'<a href="#" onclick="pinAct(\''+x[0]+'\');return false" style="padding:6px 10px;border-radius:14px;background:#2b2f35;color:#FFB020;text-decoration:none;font-size:12px">'+x[1]+'</a>').join('')+'</div>';
+function dropPin(ll){pinL.clearLayers();const p={n:'Dropped pin',ll};window.__pp=p;const m=L.marker(ll).addTo(pinL);m.bindPopup(pinHtml(p.n,ll)).openPopup();
+ G('/geo/reverse?lat='+ll[0]+'&lng='+ll[1]).then(j=>{if(window.__pp===p){p.n=j.place;m.setPopupContent(pinHtml(p.n,ll))}}).catch(()=>{})}
+function setManual(ll){cur=ll;gps.pos=ll;gps.acc=null;gps.speed=null;gps.ts=Date.now();gps.state='manual';gps.manual=true;
+ if(!me)me=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"><i class="dot"></i></div>',iconSize:[28,28]}),zIndexOffset:1000}).addTo(map);else me.setLatLng(ll);if(accC)accC.setRadius(0);
+ badge();lp=null;lpT=0;place();$('#coord').textContent=ll[0].toFixed(5)+', '+ll[1].toFixed(5);map.closePopup();toast('Location set by hand. Turn on live location for real GPS.')}
+window.pinAct=a=>{const p=window.__pp;if(!p)return;if(a=='me')return setManual(p.ll);if(a=='hz'){window.__hzAt=p.ll;$('#hzSheet').classList.add('on');return}
+ if(a=='start')start=p;else if(a=='dest'){dest=p;if(cur&&!start)start={n:'My location',ll:cur}}else if(a=='via')vias.push(p);else{saved.push(p);sj('saved',saved);drawSaved();toast('Place saved');return}
+ drawStops();xsSet('half');map.closePopup();if(a=='dest'&&start&&dest)calc()};
+map.on('contextmenu',e=>dropPin([e.latlng.lat,e.latlng.lng]));
+map.on('click',async e=>{if(!pickA)return;const a=pickA;pickA=null;const ll=[e.latlng.lat,e.latlng.lng];let n='Pinned location';try{n=(await G('/geo/reverse?lat='+ll[0]+'&lng='+ll[1])).place}catch(x){}window.__pp={n,ll};pinAct(a);xsSet('half')});
+document.addEventListener('click',e=>{const k=e.target.closest('[data-pk]');if(k){pickA=k.dataset.pk;xsSet('peek');toast('Tap the map to choose the spot')}});
+// onboarding, install, diagnostics, offline shell
+if(st.get('onb','0')!='1')$('#onb').hidden=false;
+$('#obGo').onclick=()=>{st.set('onb','1');$('#onb').hidden=true;setLive(true)};$('#obSkip').onclick=()=>{st.set('onb','1');$('#onb').hidden=true};
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('#instB').hidden=false});$('#instB').onclick=async()=>{if(inst){inst.prompt();inst=null;$('#instB').hidden=true}};
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+async function diag(){const el=$('#dgOut'),rows=[];el.innerHTML='<p class="sub">Testing…</p>';
+ const add=(n,ok,d)=>{rows.push('<div class="row sp" style="margin:6px 0;font-size:13px"><span>'+esc(n)+'</span><span class="tag '+(ok?'g':'r')+'">'+(ok?'OK':'Problem')+'</span></div>'+(d?'<div class="sub" style="margin:-2px 0 4px">'+esc(d)+'</div>':''));el.innerHTML=rows.join('')};
+ add('Secure page (GPS needs HTTPS)',window.isSecureContext,location.origin);
+ let perm='unknown';try{perm=(await navigator.permissions.query({name:'geolocation'})).state}catch(e){}add('Location permission',perm!='denied',perm=='denied'?'Blocked. Tap the lock icon in the address bar, allow Location, then reload.':perm);
+ add('GPS position',!!cur&&!gps.manual,cur?(gps.manual?'Manual location only':'Accuracy about '+Math.round(gps.acc||0)+' m'):'No fix yet. Turn on live location on the Home tab.');
+ try{await api('GET','/health');add('ROAMR server',true,'')}catch(e){add('ROAMR server',false,e.message)}
+ try{(await G('/geo/diagnose')).forEach(x=>add('Server to '+x.name,x.ok,x.ok?x.ms+' ms':x.detail))}catch(e){add('Server map services',false,e.message)}
+ for(const [n,u] of [['Browser to Photon search','https://photon.komoot.io/api/?q=Delhi&limit=1'],['Browser to Nominatim','https://nominatim.openstreetmap.org/search?format=json&limit=1&q=Delhi'],['Browser to Open-Meteo places','https://geocoding-api.open-meteo.com/v1/search?name=Delhi&count=1'],['Browser to OSRM routing','https://router.project-osrm.org/route/v1/driving/77.2,28.6;77.3,28.7?overview=false'],['Browser to Overpass places',OVPS[0]+'?data='+encodeURIComponent('[out:json][timeout:5];node(1);out;')]]){const t=Date.now();try{await J2(u);add(n,true,(Date.now()-t)+' ms')}catch(e){add(n,false,e.message)}}
+ await new Promise(r=>{const i=new Image(),t=Date.now();i.onload=()=>{add('Map tiles ('+TL[tk].n+')',true,(Date.now()-t)+' ms');r()};i.onerror=()=>{add('Map tiles ('+TL[tk].n+')',false,'The map style did not load');r()};i.src=tk=='sat'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/5/14/22':tk=='standard'?'https://tile.openstreetmap.org/5/22/14.png':'https://a.basemaps.cartocdn.com/dark_all/5/22/14.png'})}
+$('#dg').onclick=diag;
 </script></body></html>
